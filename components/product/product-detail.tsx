@@ -1,15 +1,15 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { Product, ProductVariant } from "@/types/product";
 import { useCartStore } from "@/lib/cart/cart-store";
-import { getProductImage, unitPriceFor } from "@/lib/product-utils";
+import { galleryImages, unitPriceFor } from "@/lib/product-utils";
 import { formatPrice } from "@/lib/format";
 import { categoryPath } from "@/lib/slug";
 import { swatchColor } from "@/lib/colors";
+import { ProductGallery } from "./product-gallery";
 
 export function ProductDetail({ product }: { product: Product }) {
   const add = useCartStore((s) => s.add);
@@ -25,7 +25,6 @@ export function ProductDetail({ product }: { product: Product }) {
     () => (variants.find((v) => v.stock > 0) ?? variants[0]).id,
   );
   const [qty, setQty] = useState(1);
-  const [imgIndex, setImgIndex] = useState(0);
 
   const selected = variants.find((v) => v.id === variantId) ?? variants[0];
   const original = selected.price ?? product.price;
@@ -33,10 +32,9 @@ export function ProductDetail({ product }: { product: Product }) {
   const onSale = unit < original;
   const soldOut = selected.stock <= 0;
 
-  const images =
-    product.images.length > 0
-      ? product.images.map((i) => i.url)
-      : [getProductImage(product)];
+  // Photos follow the chosen colour. The synthetic "base-…" id never matches a
+  // photo, so products without variants just get their general photos.
+  const images = galleryImages(product, hasVariants ? selected.id : undefined);
 
   function handleAdd() {
     add({
@@ -58,35 +56,7 @@ export function ProductDetail({ product }: { product: Product }) {
     <>
       <div className="mx-auto grid max-w-[1400px] gap-10 px-4 py-10 pb-28 md:grid-cols-2 md:gap-14 md:px-6 md:py-14 md:pb-14">
         {/* Gallery */}
-        <div className="flex flex-col-reverse gap-3 md:flex-row">
-          {images.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto md:flex-col md:overflow-visible">
-              {images.map((src, i) => (
-                <button
-                  key={src + i}
-                  onClick={() => setImgIndex(i)}
-                  aria-label={`Show image ${i + 1}`}
-                  aria-current={i === imgIndex}
-                  className={`relative h-20 w-16 shrink-0 border bg-muted ${
-                    i === imgIndex ? "border-foreground" : "border-transparent"
-                  }`}
-                >
-                  <Image src={src} alt="" fill sizes="64px" className="object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="relative aspect-[4/5] flex-1 bg-muted">
-            <Image
-              src={images[imgIndex]}
-              alt={product.name}
-              fill
-              priority
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-        </div>
+        <ProductGallery key={images.join("|")} images={images} alt={product.name} />
 
         {/* Details */}
         <div className="max-w-md">

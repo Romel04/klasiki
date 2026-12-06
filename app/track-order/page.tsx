@@ -14,6 +14,7 @@ const LABELS: Record<string, string> = {
   shipped: "Shipped",
   delivered: "Delivered",
   cancelled: "Cancelled",
+  failed: "Failed",
 };
 
 export default function TrackOrderPage() {

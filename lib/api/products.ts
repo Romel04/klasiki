@@ -13,7 +13,11 @@ interface ApiVariant {
 
 interface ApiImage {
   image_url: string;
-  sort_order?: number;
+  sort_order?: number | string | null;
+  // Swagger doesn't show the response shape for the colour link, so accept
+  // both casings. Nested relations come back camelCase, columns snake_case.
+  product_variant_id?: string | number | null;
+  productVariantId?: string | number | null;
 }
 
 interface ApiProduct {
@@ -63,7 +67,15 @@ function fromApiProduct(p: ApiProduct): Product {
     isNewArrival: p.is_new_arrival,
     stockQty: p.stock_qty,
     images: (p.images ?? [])
-      .map((i) => ({ url: i.image_url, sortOrder: i.sort_order ?? 0 }))
+      .filter((i) => Boolean(i.image_url))
+      .map((i) => {
+        const variantId = i.product_variant_id ?? i.productVariantId;
+        return {
+          url: i.image_url,
+          sortOrder: Number(i.sort_order ?? 0) || 0,
+          variantId: variantId == null ? null : String(variantId),
+        };
+      })
       .sort((a, b) => a.sortOrder - b.sortOrder),
     variants: (p.productVariants ?? []).map(fromApiVariant),
   };

@@ -1,0 +1,45 @@
+"use client";
+
+import Image, { type ImageLoaderProps, type ImageProps } from "next/image";
+import { useState } from "react";
+
+// Cloudinary resizes and re-encodes on its own CDN (f_auto serves WebP/AVIF
+// where the browser supports it), so photos skip the Vercel image optimizer.
+// Anything that isn't a Cloudinary upload URL uses Next's default loader.
+function cloudinaryLoader({ src, width, quality }: ImageLoaderProps) {
+  const transform = `f_auto,c_limit,w_${width},q_${quality ?? "auto"}`;
+  return src.replace("/image/upload/", `/image/upload/${transform}/`);
+}
+
+const isCloudinary = (src: string) =>
+  src.startsWith("https://res.cloudinary.com/") && src.includes("/image/upload/");
+
+type SafeImageProps = Omit<ImageProps, "src" | "alt" | "fill" | "loader" | "onError"> & {
+  src: string;
+  alt: string;
+};
+
+// Fills its positioned parent (like <Image fill>). If the photo fails to load,
+// it shows a quiet logo tile instead of a broken-image icon or an empty box.
+export function SafeImage({ src, alt, ...rest }: SafeImageProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  if (failedSrc === src) {
+    return (
+      <div role="img" aria-label={alt || "Image unavailable"} className="absolute inset-0 grid place-items-center bg-muted">
+        <Image src="/logo-black.png" alt="" width={96} height={26} className="h-auto w-24 opacity-25" />
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      {...rest}
+      src={src}
+      alt={alt}
+      fill
+      loader={isCloudinary(src) ? cloudinaryLoader : undefined}
+      onError={() => setFailedSrc(src)}
+    />
+  );
+}

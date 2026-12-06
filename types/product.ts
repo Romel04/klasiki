@@ -1,6 +1,8 @@
 export interface ProductImage {
   url: string;
   sortOrder: number;
+  // The colour variant this photo belongs to. null = a general product photo.
+  variantId: string | null;
 }
 
 export interface ProductVariant {

@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { SafeImage } from "@/components/ui/safe-image";
 
 // ILYN-style card gallery: swipe on touch devices, arrows + dots on desktop.
 // A native scroll-snap row does the work (no carousel library). Each slide is
@@ -58,10 +58,9 @@ export function CardCarousel({
             draggable={false}
             className="relative block h-full w-full shrink-0 snap-center"
           >
-            <Image
+            <SafeImage
               src={src}
               alt={i === 0 ? alt : ""}
-              fill
               priority={priority && i === 0}
               sizes="(min-width: 1024px) 25vw, 50vw"
               className={`object-cover ${multi ? "" : "img-zoom"}`}

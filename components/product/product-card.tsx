@@ -1,21 +1,15 @@
 import Link from "next/link";
 import type { Product } from "@/types/product";
-import { getProductImage } from "@/lib/product-utils";
+import { cardImages } from "@/lib/product-utils";
 import { formatPrice } from "@/lib/format";
 import { productPath } from "@/lib/slug";
 import { CardCarousel } from "./card-carousel";
-
-const MAX_CARD_IMAGES = 5;
 
 export function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
   const soldOut = product.stockQty === 0;
   const onSale = product.discountPrice != null;
   const href = productPath(product);
-
-  const images =
-    product.images.length > 0
-      ? product.images.slice(0, MAX_CARD_IMAGES).map((i) => i.url)
-      : [getProductImage(product)];
+  const images = cardImages(product);
 
   return (
     <div className="group">

@@ -71,11 +71,11 @@ export interface TrackedOrder {
 
 export const NOT_FOUND = "NOT_FOUND";
 
-// ⚠ PATH UNCONFIRMED. Swagger has "track by order number + phone" but I have not
-// seen the exact path/params. Guess below — if it 404s for a real order, check
-// Swagger and fix ONLY this function.
 export async function trackOrder(orderNumber: string, phone: string): Promise<TrackedOrder> {
-  const qs = new URLSearchParams({ order_number: orderNumber.trim(), phone: phone.replace(/[\s-]/g, "") });
+  const qs = new URLSearchParams({
+    order_number: orderNumber.trim(),
+    customer_phone: phone.replace(/[\s-]/g, ""),
+  });
   const res = await fetch(`${API_URL}/orders/track?${qs}`);
   if (res.status === 404) throw new Error(NOT_FOUND);
   if (!res.ok) throw new Error(await errorMessage(res, "We couldn't look up that order. Please try again."));

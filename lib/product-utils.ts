@@ -1,8 +1,44 @@
 import type { Product, ProductVariant } from "@/types/product";
 
-// Swap-in point: real Cloudinary URLs win; otherwise a stable local sample.
-export function getProductImage(p: Product, index = 0): string {
-  return p.images[index]?.url ?? `/samples/bag-${(Number(p.id) % 4) + 1}.svg`;
+// Product images arrive already sorted by sort_order (see lib/api/products.ts).
+
+const MAX_CARD_IMAGES = 5;
+
+// Stable local sample, used only when a product has no photos at all.
+function placeholderFor(p: Product): string {
+  return `/samples/bag-${(Number(p.id) % 4) + 1}.svg`;
+}
+
+// The photos that represent the product as a whole: the general photos, or,
+// when every photo is tied to a colour, the first photo of each colour.
+function coverImages(p: Product): string[] {
+  const general = p.images.filter((i) => i.variantId === null);
+  if (general.length > 0) return general.map((i) => i.url);
+
+  const seen = new Set<string | null>();
+  const covers: string[] = [];
+  for (const image of p.images) {
+    if (seen.has(image.variantId)) continue;
+    seen.add(image.variantId);
+    covers.push(image.url);
+  }
+  return covers;
+}
+
+// Photos for a product card (no colour is chosen yet).
+export function cardImages(p: Product): string[] {
+  const list = coverImages(p).slice(0, MAX_CARD_IMAGES);
+  return list.length > 0 ? list : [placeholderFor(p)];
+}
+
+// Photos for the product page. The chosen colour's own photos win; if that
+// colour has none, fall back to the general photos.
+export function galleryImages(p: Product, variantId?: string): string[] {
+  const own = variantId ? p.images.filter((i) => i.variantId === variantId) : [];
+  if (own.length > 0) return own.map((i) => i.url);
+
+  const list = coverImages(p);
+  return list.length > 0 ? list : [placeholderFor(p)];
 }
 
 export function getCategoryImage(imageUrl: string | null | undefined, id: string): string {
