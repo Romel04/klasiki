@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/product/product-detail";
 import { ProductGrid } from "@/components/product/product-grid";
+import { ProductReviews } from "@/components/product/product-reviews";
 import { DynamicMarker } from "@/components/dynamic-marker";
 import { getProductCached, getRelatedProducts } from "@/lib/server/data";
 import { idFromParam, productPath } from "@/lib/slug";
@@ -56,6 +57,7 @@ async function ProductContent({ params }: { params: Params }) {
   return (
     <>
       <ProductDetail product={product} />
+      <ProductReviews productId={product.id} />
       {related.length > 0 && (
         <section className="mx-auto max-w-[1400px] px-4 pb-24 md:px-6">
           <h2 className="mb-8 font-serif text-2xl font-medium md:text-3xl">You may also like</h2>

@@ -50,7 +50,7 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <SiteFooter />
         </Providers>
-        <Toaster position="top-right" />
+        <Toaster position="bottom-left" offset={24} mobileOffset={{ bottom: 88, left: 16, right: 16 }} />
       </body>
     </html>
   );

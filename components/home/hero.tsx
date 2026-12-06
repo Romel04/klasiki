@@ -28,7 +28,6 @@ export function Hero() {
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1600px] px-6 pb-12 text-white md:pb-16">
-        <p className="mb-4 text-[11px] uppercase tracking-[0.22em] text-white/70">The collection</p>
         <h1 className="max-w-xl font-serif text-4xl font-medium leading-[1.05] md:text-6xl">
           Quiet luxury,
           <br />

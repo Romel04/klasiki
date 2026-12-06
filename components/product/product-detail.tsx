@@ -74,7 +74,7 @@ export function ProductDetail({ product }: { product: Product }) {
     </span>
   );
   const buttonTone = showGo
-    ? "bg-background text-foreground hover:bg-muted"
+    ? "bg-background text-foreground hover:bg-foreground hover:text-background"
     : "bg-foreground text-background hover:bg-foreground/90";
 
   return (

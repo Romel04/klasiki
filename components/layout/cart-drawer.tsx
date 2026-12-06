@@ -16,6 +16,10 @@ import { formatPrice } from "@/lib/format";
 export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const lines = useCartLines();
   const subtotal = useCartSubtotal();
+  const savings = lines.reduce(
+    (sum, l) => sum + Math.max(0, (l.originalPrice ?? l.unitPrice) - l.unitPrice) * l.quantity,
+    0,
+  );
   const setQty = useCartStore((s) => s.setQty);
   const remove = useCartStore((s) => s.remove);
 
@@ -76,7 +80,18 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     <div>
                       <p className="font-medium">{l.name}</p>
                       <p className="text-muted-foreground">{l.color}</p>
-                      <p className="mt-1">{formatPrice(l.unitPrice)}</p>
+                      <p className="mt-1">
+                        {l.originalPrice != null && l.originalPrice > l.unitPrice ? (
+                          <>
+                            <span className="font-medium text-sale">{formatPrice(l.unitPrice)}</span>{" "}
+                            <span className="text-xs text-muted-foreground line-through">
+                              {formatPrice(l.originalPrice)}
+                            </span>
+                          </>
+                        ) : (
+                          formatPrice(l.unitPrice)
+                        )}
+                      </p>
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center border border-border">
@@ -114,6 +129,12 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 <span>Subtotal</span>
                 <span className="font-medium">{formatPrice(subtotal)}</span>
               </div>
+              {savings > 0 && (
+                <p className="mb-1 flex items-center justify-between text-sm text-sale">
+                  <span>You are saving</span>
+                  <span className="font-medium">{formatPrice(savings)}</span>
+                </p>
+              )}
               <p className="mb-4 text-xs text-muted-foreground">
                 Delivery charge is added at checkout based on your district.
               </p>

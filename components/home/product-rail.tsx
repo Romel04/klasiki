@@ -15,6 +15,9 @@ export function ProductRail({
 }) {
   if (products.length === 0) return null;
 
+  // Show a multiple of 4 (max 8) so the 4-column grid never leaves an orphan.
+  const shown = products.length >= 4 ? Math.min(8, products.length - (products.length % 4)) : products.length;
+
   return (
     <section className="mx-auto max-w-[1600px] px-4 pb-16 md:px-6 md:pb-24">
       <div className="mb-8 flex items-end justify-between">
@@ -23,7 +26,7 @@ export function ProductRail({
           View all
         </Link>
       </div>
-      <ProductGrid products={products.slice(0, 8)} priorityCount={priorityCount} />
+      <ProductGrid products={products.slice(0, shown)} priorityCount={priorityCount} />
     </section>
   );
 }

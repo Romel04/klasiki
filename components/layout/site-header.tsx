@@ -143,7 +143,7 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
         {/* Category nav (desktop) — submenus open on click via the arrow */}
         <nav className="hidden md:block border-b border-border">
           <ul className="mx-auto flex h-11 max-w-[1600px] items-center justify-center gap-10 px-6">
-            <li>
+            <li className="flex items-center">
               <Link
                 href="/shop"
                 onClick={() => setActiveId(null)}
@@ -267,6 +267,21 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
                   <HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={1.5} />
                 </button>
               </form>
+              {!query.trim() && tree.length > 0 && (
+                <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-5 gap-y-2 px-4 pb-6 text-sm">
+                  <span className="text-muted-foreground">Popular:</span>
+                  {tree.slice(0, 4).map(({ category }) => (
+                    <Link
+                      key={category.id}
+                      href={categoryPath(category)}
+                      onClick={() => setSearchOpen(false)}
+                      className="underline underline-offset-4 hover:text-muted-foreground"
+                    >
+                      {category.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
           </>
         )}

@@ -187,7 +187,7 @@ function Shell({
   return (
     <div className="mx-auto max-w-[1600px] px-4 py-10 md:px-6 md:py-14">
       <div className="mb-8 flex items-baseline gap-3">
-        <h1 className="text-[13px] font-medium uppercase tracking-[0.2em]">
+        <h1 className="font-serif text-4xl font-medium leading-tight md:text-5xl">
           {title}
         </h1>
         {count !== null && (
