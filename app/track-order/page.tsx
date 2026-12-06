@@ -35,7 +35,7 @@ export default function TrackOrderPage() {
 
   return (
     <div className="mx-auto max-w-xl px-6 py-16 md:py-24">
-      <h1 className="text-[13px] font-medium uppercase tracking-[0.2em]">
+      <h1 className="font-serif text-4xl font-medium leading-tight md:text-5xl">
         Track your order
       </h1>
       <p className="mt-3 text-sm text-muted-foreground">

@@ -1,7 +1,7 @@
 export function InfoPage({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-2xl px-6 py-16 md:py-24">
-      <h1 className="mb-8 text-[13px] font-medium uppercase tracking-[0.2em]">{title}</h1>
+      <h1 className="mb-8 font-serif text-4xl font-medium leading-tight md:text-5xl">{title}</h1>
       <div className="space-y-5 text-sm leading-relaxed text-foreground/80">{children}</div>
     </div>
   );

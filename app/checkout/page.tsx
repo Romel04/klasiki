@@ -103,7 +103,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14">
-      <h1 className="mb-10 text-[13px] font-medium uppercase tracking-[0.2em]">Checkout</h1>
+      <h1 className="font-serif text-4xl font-medium leading-tight md:text-5xl">Checkout</h1>
 
       <form onSubmit={handleSubmit((v) => !place.isPending && place.mutate(v))} className="grid gap-12 md:grid-cols-[1fr_380px]">
         <div className="space-y-6">

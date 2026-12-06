@@ -29,8 +29,8 @@ export async function SiteFooter() {
   return (
     <footer className="bg-foreground text-white">
       <div className="mx-auto max-w-[1600px] px-6 py-16">
-        <div className="grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-12 md:gap-12">
+          <div className="col-span-2 md:col-span-4">
             <Image
               src="/logo-white.png"
               alt="Klasiki"
@@ -104,7 +104,9 @@ export async function SiteFooter() {
             © <Year /> Klasiki. All rights reserved.
           </p>
           <p className="uppercase tracking-[0.18em]">
-            Cash on delivery · Confirmation via bKash
+            <span className="whitespace-nowrap">Cash on delivery</span>
+            {" · "}
+            <span className="whitespace-nowrap">Confirmation via bKash</span>
           </p>
         </div>
       </div>

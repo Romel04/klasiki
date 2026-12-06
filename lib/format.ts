@@ -1,1 +1,1 @@
-export const formatPrice = (n: number) => `৳${n.toLocaleString("en-US")}`;
+export const formatPrice = (n: number) => `Tk ${n.toLocaleString("en-US")}`;
