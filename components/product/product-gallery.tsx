@@ -35,7 +35,10 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
     "absolute top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center bg-background/90 text-foreground opacity-0 transition-opacity hover:bg-background focus-visible:opacity-100 group-hover:opacity-100 md:flex";
 
   return (
-    <div className="flex flex-col-reverse gap-3 md:flex-row">
+    // items-start / self-start: the frame keeps its own 4:5 shape. Without
+    // them the grid row (or a tall thumbnail strip) stretches the frame and
+    // object-cover zooms the photo in to fill it.
+    <div className="flex min-w-0 flex-col-reverse gap-3 md:flex-row md:items-start md:self-start">
       {multi && (
         <div role="group" aria-label="Choose a photo" className="flex gap-2 overflow-x-auto md:flex-col md:overflow-visible">
           {images.map((src, i) => (

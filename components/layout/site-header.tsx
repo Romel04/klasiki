@@ -184,37 +184,46 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
 
         {/* Mega menu panel */}
         {hasPanel && activeNode && (
-          <div className="absolute left-0 right-0 top-full hidden md:block border-b border-border bg-background">
-            <div className="mx-auto grid max-w-[1600px] grid-cols-4 gap-10 px-6 py-8">
-              <div>
-                <p className="mb-4 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-                  {activeNode.category.name}
-                </p>
-                <ul className="space-y-2.5 text-sm">
-                  <li>
-                    <Link
-                      href={categoryPath(activeNode.category)}
-                      onClick={() => setActiveId(null)}
-                      className="font-medium hover:underline underline-offset-4"
-                    >
-                      Shop all {activeNode.category.name}
-                    </Link>
-                  </li>
-                  {activeNode.children.map((child) => (
-                    <li key={child.id}>
+          <>
+            {/* Dims the page behind the panel so it reads as a separate layer;
+                clicking it closes the menu. 9rem ≈ the header's own height. */}
+            <div
+              aria-hidden
+              onClick={() => setActiveId(null)}
+              className="absolute left-0 right-0 top-full hidden h-[calc(100vh-9rem)] bg-foreground/25 md:block"
+            />
+            <div className="absolute left-0 right-0 top-full hidden border-b border-foreground bg-background md:block">
+              <div className="mx-auto grid max-w-[1600px] grid-cols-4 gap-10 px-6 py-8">
+                <div>
+                  <p className="mb-4 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                    {activeNode.category.name}
+                  </p>
+                  <ul className="space-y-2.5 text-sm">
+                    <li>
                       <Link
-                        href={categoryPath(child)}
+                        href={categoryPath(activeNode.category)}
                         onClick={() => setActiveId(null)}
-                        className="text-foreground/80 hover:text-foreground hover:underline underline-offset-4"
+                        className="font-medium hover:underline underline-offset-4"
                       >
-                        {child.name}
+                        Shop all {activeNode.category.name}
                       </Link>
                     </li>
-                  ))}
-                </ul>
+                    {activeNode.children.map((child) => (
+                      <li key={child.id}>
+                        <Link
+                          href={categoryPath(child)}
+                          onClick={() => setActiveId(null)}
+                          className="text-foreground/80 hover:text-foreground hover:underline underline-offset-4"
+                        >
+                          {child.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
-          </div>
+          </>
         )}
 
         {/* Search drop-down */}

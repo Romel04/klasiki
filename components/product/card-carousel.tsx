@@ -1,15 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { SafeImage } from "@/components/ui/safe-image";
+
+// How long each photo stays before the card moves to the next one.
+const AUTOPLAY_MS = 4000;
 
 // ILYN-style card gallery: swipe on touch devices, arrows + dots on desktop.
 // A native scroll-snap row does the work (no carousel library). Each slide is
 // its own <Link> so the whole image still opens the product, while the arrow
 // buttons sit *beside* the links (buttons can't be nested inside anchors).
+//
+// Autoplay: the card advances by itself every few seconds while it is on
+// screen. It pauses while hovered or focused, and stops for good once the
+// shopper uses an arrow or swipes. It never runs with "reduce motion" on.
 export function CardCarousel({
   images,
   alt,
@@ -23,9 +30,50 @@ export function CardCarousel({
   priority?: boolean;
   children?: React.ReactNode; // overlay badges
 }) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const multi = images.length > 1;
+
+  // Autoplay state lives in refs: changing it must not re-render the card.
+  const paused = useRef(false); // hovered or focused right now
+  const stopped = useRef(false); // the shopper took over (arrow or swipe)
+  const onScreen = useRef(false);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const row = rowRef.current;
+    if (!multi || !root || !row) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        onScreen.current = entry.isIntersecting;
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(root);
+
+    let timer: ReturnType<typeof setInterval> | undefined;
+    // A random head start keeps a whole row of cards from flipping in lockstep.
+    const start = setTimeout(() => {
+      timer = setInterval(() => {
+        if (stopped.current || paused.current || !onScreen.current || document.hidden) return;
+        const width = row.clientWidth;
+        if (width === 0) return;
+        const current = Math.round(row.scrollLeft / width);
+        const next = (current + 1) % images.length;
+        // Wrapping back to the first photo is a quiet cut, not a fast rewind.
+        row.scrollTo({ left: next * width, behavior: next === 0 ? "auto" : "smooth" });
+      }, AUTOPLAY_MS);
+    }, Math.random() * AUTOPLAY_MS);
+
+    return () => {
+      observer.disconnect();
+      clearTimeout(start);
+      clearInterval(timer);
+    };
+  }, [multi, images.length]);
 
   function onScroll() {
     const el = rowRef.current;
@@ -36,6 +84,7 @@ export function CardCarousel({
   function go(dir: 1 | -1) {
     const el = rowRef.current;
     if (!el) return;
+    stopped.current = true;
     el.scrollBy({ left: dir * el.clientWidth, behavior: "smooth" });
   }
 
@@ -43,7 +92,15 @@ export function CardCarousel({
     "absolute top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center bg-background/90 text-foreground opacity-0 transition-opacity hover:bg-background focus-visible:opacity-100 group-hover:opacity-100 md:flex";
 
   return (
-    <div className="relative aspect-[4/5] overflow-hidden bg-muted">
+    <div
+      ref={rootRef}
+      onMouseEnter={() => (paused.current = true)}
+      onMouseLeave={() => (paused.current = false)}
+      onFocusCapture={() => (paused.current = true)}
+      onBlurCapture={() => (paused.current = false)}
+      onTouchStart={() => (stopped.current = true)}
+      className="relative aspect-[4/5] overflow-hidden bg-muted"
+    >
       <div
         ref={rowRef}
         onScroll={multi ? onScroll : undefined}
