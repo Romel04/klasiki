@@ -45,6 +45,12 @@ export function getCategoryImage(imageUrl: string | null | undefined, id: string
   return imageUrl ?? `/samples/bag-${(Number(id) % 4) + 1}.svg`;
 }
 
+// Units a customer can actually buy: colour stock when the product has colours,
+// otherwise the product's own stock.
+export function availableStock(p: Product) {
+  return p.variants.length > 0 ? p.variants.reduce((sum, v) => sum + v.stock, 0) : p.stockQty;
+}
+
 export function getUnitPrice(p: Product) {
   return p.discountPrice ?? p.price;
 }

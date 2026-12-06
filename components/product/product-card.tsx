@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { Product } from "@/types/product";
-import { cardImages } from "@/lib/product-utils";
+import { availableStock, cardImages } from "@/lib/product-utils";
 import { formatPrice } from "@/lib/format";
 import { productPath } from "@/lib/slug";
 import { CardCarousel } from "./card-carousel";
 
 export function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
-  const soldOut = product.stockQty === 0;
+  const soldOut = availableStock(product) <= 0;
   const onSale = product.discountPrice != null;
   const href = productPath(product);
   const images = cardImages(product);

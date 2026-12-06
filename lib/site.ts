@@ -5,3 +5,10 @@ export const SITE_URL =
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : "http://localhost:3000");
+
+// Shown in the footer. WhatsApp uses the same number unless you set
+// NEXT_PUBLIC_WHATSAPP_NUMBER (digits only, with country code, e.g. 8801764962199).
+export const CONTACT_PHONE_DISPLAY = "01764-962199";
+export const CONTACT_PHONE_TEL = "+8801764962199";
+export const CONTACT_EMAIL = "klasikiofficial@gmail.com";
+export const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "8801764962199";

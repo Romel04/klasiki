@@ -14,7 +14,7 @@ function cloudinaryLoader({ src, width, quality }: ImageLoaderProps) {
 const isCloudinary = (src: string) =>
   src.startsWith("https://res.cloudinary.com/") && src.includes("/image/upload/");
 
-type SafeImageProps = Omit<ImageProps, "src" | "alt" | "fill" | "loader" | "onError"> & {
+type SafeImageProps = Omit<ImageProps, "src" | "alt" | "fill" | "loader" | "onError" | "onLoad" | "ref"> & {
   src: string;
   alt: string;
 };
@@ -23,6 +23,7 @@ type SafeImageProps = Omit<ImageProps, "src" | "alt" | "fill" | "loader" | "onEr
 // it shows a quiet logo tile instead of a broken-image icon or an empty box.
 export function SafeImage({ src, alt, ...rest }: SafeImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
 
   if (failedSrc === src) {
     return (
@@ -33,13 +34,23 @@ export function SafeImage({ src, alt, ...rest }: SafeImageProps) {
   }
 
   return (
-    <Image
-      {...rest}
-      src={src}
-      alt={alt}
-      fill
-      loader={isCloudinary(src) ? cloudinaryLoader : undefined}
-      onError={() => setFailedSrc(src)}
-    />
+    <>
+      {/* Quiet pulsing block behind the photo until it has loaded. The photo
+          paints over it, so nothing is hidden if JavaScript is slow to start. */}
+      {loadedSrc !== src && <div aria-hidden className="absolute inset-0 animate-pulse bg-muted" />}
+      <Image
+        {...rest}
+        ref={(el) => {
+          // A cached photo can finish loading before React attaches onLoad.
+          if (el?.complete && el.naturalWidth > 0) setLoadedSrc(src);
+        }}
+        src={src}
+        alt={alt}
+        fill
+        loader={isCloudinary(src) ? cloudinaryLoader : undefined}
+        onLoad={() => setLoadedSrc(src)}
+        onError={() => setFailedSrc(src)}
+      />
+    </>
   );
 }

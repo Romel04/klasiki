@@ -25,6 +25,8 @@ export interface Product {
   isBestSelling: boolean;
   isNewArrival: boolean;
   stockQty: number;
+  // Undefined when the API doesn't say; only `false` means hidden.
+  isActive?: boolean;
   // Empty on the list endpoint; filled on GET /products/{id}.
   images: ProductImage[];
   variants: ProductVariant[];

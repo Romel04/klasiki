@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ApiError } from "@/lib/api/http";
 import { getProduct } from "@/lib/api/products";
 import { unitPriceFor } from "@/lib/product-utils";
 import { useCartStore, type CartLineUpdate } from "./cart-store";
@@ -30,13 +31,20 @@ export function useCartRevalidation(ready: boolean) {
       const products = new Map<string, Awaited<ReturnType<typeof getProduct>> | null>();
       results.forEach((r, i) => {
         if (r.status === "fulfilled") products.set(ids[i], r.value);
-        // rejected = network/cold start: leave those lines untouched
+        // 404 = the product was deleted: its lines must go.
+        else if (r.reason instanceof ApiError && r.reason.status === 404) products.set(ids[i], null);
+        // any other rejection = network/cold start: leave those lines untouched
       });
 
       const updates: CartLineUpdate[] = [];
+      let changedForCustomer = false;
       for (const line of lines) {
         const product = products.get(line.productId);
-        if (!product) continue;
+        if (product === undefined) continue; // couldn't check this one, keep the line
+        if (product === null || product.isActive === false) {
+          updates.push({ variantId: line.variantId, remove: true });
+          continue;
+        }
 
         const isBase = line.variantId.startsWith("base-");
         const variant = isBase ? undefined : product.variants.find((v) => v.id === line.variantId);
@@ -50,13 +58,18 @@ export function useCartRevalidation(ready: boolean) {
           continue;
         }
         const price = unitPriceFor(product, variant);
-        if (price !== line.unitPrice || stock !== line.maxStock || line.quantity > stock) {
-          updates.push({ variantId: line.variantId, unitPrice: price, maxStock: stock });
+        const original = variant?.price ?? product.price;
+        const customerVisible = price !== line.unitPrice || stock !== line.maxStock || line.quantity > stock;
+        if (customerVisible || original !== line.originalPrice) {
+          updates.push({ variantId: line.variantId, unitPrice: price, originalPrice: original, maxStock: stock });
+          if (customerVisible) changedForCustomer = true;
         }
       }
 
       if (updates.length > 0) {
         reconcile(updates);
+      }
+      if (changedForCustomer || updates.some((u) => u.remove)) {
         toast.message("Your cart was updated to match current prices and availability.");
       }
       setDone(true);

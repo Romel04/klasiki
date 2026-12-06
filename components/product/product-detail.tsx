@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { Product, ProductVariant } from "@/types/product";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { useCartStore } from "@/lib/cart/cart-store";
+import { useCartUi } from "@/lib/cart/cart-ui-store";
 import { galleryImages, unitPriceFor } from "@/lib/product-utils";
 import { formatPrice } from "@/lib/format";
 import { categoryPath } from "@/lib/slug";
@@ -13,6 +16,10 @@ import { ProductGallery } from "./product-gallery";
 
 export function ProductDetail({ product }: { product: Product }) {
   const add = useCartStore((s) => s.add);
+  const openCart = useCartUi((s) => s.setOpen);
+  // "variantId:qty" of the last add. The button says "Go to cart" while the
+  // current choice matches it; changing colour or quantity brings "Add to cart" back.
+  const [addedKey, setAddedKey] = useState<string | null>(null);
 
   // A product with no variants can still be bought: use a synthetic "base-…"
   // variant id (checkout must send product_variant_id as undefined for these).
@@ -31,6 +38,8 @@ export function ProductDetail({ product }: { product: Product }) {
   const unit = unitPriceFor(product, hasVariants ? selected : undefined);
   const onSale = unit < original;
   const soldOut = selected.stock <= 0;
+  const inCart = useCartStore((s) => s.lines.some((l) => l.variantId === selected.id));
+  const showGo = !soldOut && inCart && addedKey === `${selected.id}:${qty}`;
 
   // Photos follow the chosen colour. The synthetic "base-…" id never matches a
   // photo, so products without variants just get their general photos.
@@ -46,11 +55,27 @@ export function ProductDetail({ product }: { product: Product }) {
       quantity: qty,
       image: images[0],
       maxStock: selected.stock,
+      originalPrice: original,
     });
+    setAddedKey(`${selected.id}:${qty}`);
     toast.success(`${product.name} added to cart`);
   }
 
-  const addLabel = soldOut ? "Sold out" : "Add to cart";
+  function handleClick() {
+    if (showGo) openCart(true);
+    else handleAdd();
+  }
+
+  // Keyed on the label so the text slides in fresh each time it changes.
+  const buttonLabel = (
+    <span key={showGo ? "go" : soldOut ? "sold" : "add"} className="anim-label-swap inline-flex items-center justify-center gap-2">
+      {soldOut ? "Sold out" : showGo ? "Go to cart" : "Add to cart"}
+      {showGo && <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2} />}
+    </span>
+  );
+  const buttonTone = showGo
+    ? "bg-background text-foreground hover:bg-muted"
+    : "bg-foreground text-background hover:bg-foreground/90";
 
   return (
     <>
@@ -126,11 +151,11 @@ export function ProductDetail({ product }: { product: Product }) {
           </div>
 
           <button
-            onClick={handleAdd}
+            onClick={handleClick}
             disabled={soldOut}
-            className="mt-6 w-full bg-foreground py-4 text-[11px] font-medium uppercase tracking-[0.18em] text-background transition-colors hover:bg-foreground/90 disabled:cursor-not-allowed disabled:bg-muted-foreground"
+            className={`mt-6 w-full overflow-hidden border border-foreground py-4 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors duration-300 disabled:cursor-not-allowed disabled:border-muted-foreground disabled:bg-muted-foreground disabled:text-background ${buttonTone}`}
           >
-            {addLabel}
+            {buttonLabel}
           </button>
 
           <p className="mt-4 text-xs text-muted-foreground">
@@ -166,11 +191,11 @@ export function ProductDetail({ product }: { product: Product }) {
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:hidden">
         <p className="text-sm font-medium">{formatPrice(unit)}</p>
         <button
-          onClick={handleAdd}
+          onClick={handleClick}
           disabled={soldOut}
-          className="flex-1 bg-foreground py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] text-background disabled:cursor-not-allowed disabled:bg-muted-foreground"
+          className={`flex-1 overflow-hidden border border-foreground py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors duration-300 disabled:cursor-not-allowed disabled:border-muted-foreground disabled:bg-muted-foreground disabled:text-background ${buttonTone}`}
         >
-          {addLabel}
+          {buttonLabel}
         </button>
       </div>
     </>

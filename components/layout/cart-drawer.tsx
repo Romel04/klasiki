@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { productPath } from "@/lib/slug";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import {
@@ -65,10 +65,9 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               {lines.map((l) => (
                 <li key={l.variantId} className="flex gap-4 py-5">
                   <Link href={productPath({ id: l.productId, name: l.name })} onClick={onClose} className="relative h-28 w-22 shrink-0 bg-muted">
-                    <Image
+                    <SafeImage
                       src={l.image ?? "/samples/bag-1.svg"}
                       alt={l.name}
-                      fill
                       sizes="88px"
                       className="object-cover"
                     />

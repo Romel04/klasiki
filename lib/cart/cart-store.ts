@@ -7,6 +7,9 @@ export interface CartLine {
   name: string;
   color: string;
   unitPrice: number;
+  // Price before discount. Optional: carts saved before this existed don't have it
+  // until the checkout re-check fills it in.
+  originalPrice?: number;
   quantity: number;
   image?: string;
   maxStock: number;
@@ -17,6 +20,7 @@ export interface CartLineUpdate {
   variantId: string;
   remove?: boolean;
   unitPrice?: number;
+  originalPrice?: number;
   maxStock?: number;
 }
 
@@ -70,6 +74,7 @@ export const useCartStore = create<CartState>()(
               return {
                 ...l,
                 unitPrice: u.unitPrice ?? l.unitPrice,
+                originalPrice: u.originalPrice ?? l.originalPrice,
                 maxStock,
                 quantity: Math.max(1, Math.min(l.quantity, maxStock)),
               };
@@ -92,6 +97,14 @@ export const useCartStore = create<CartState>()(
 export const useCartLines = () => useCartStore((s) => s.lines);
 export const useCartCount = () =>
   useCartStore((s) => s.lines.reduce((sum, l) => sum + l.quantity, 0));
+// Total discount across the cart (zero when nothing is on sale).
+export const useCartSavings = () =>
+  useCartStore((s) =>
+    s.lines.reduce(
+      (sum, l) => sum + Math.max(0, (l.originalPrice ?? l.unitPrice) - l.unitPrice) * l.quantity,
+      0,
+    ),
+  );
 export const useCartSubtotal = () =>
   useCartStore((s) => s.lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0));
 

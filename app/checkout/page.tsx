@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { checkoutSchema, type CheckoutValues } from "@/lib/validators/checkout";
 import { createOrder } from "@/lib/api/orders";
 import { useDistricts, useThanas } from "@/lib/hooks/use-locations";
-import { useCartLines, useCartStore, useCartSubtotal } from "@/lib/cart/cart-store";
+import { useCartLines, useCartSavings, useCartStore, useCartSubtotal } from "@/lib/cart/cart-store";
 import { useCartHydrated } from "@/lib/cart/use-cart-hydrated";
 import { useCartRevalidation } from "@/lib/cart/use-cart-revalidation";
 import { formatPrice } from "@/lib/format";
@@ -26,6 +26,7 @@ export default function CheckoutPage() {
   const hydrated = useCartHydrated();
   const lines = useCartLines();
   const subtotal = useCartSubtotal();
+  const savings = useCartSavings();
   const clear = useCartStore((s) => s.clear);
   // Re-check prices/stock against the live products before the customer pays.
   const { checking } = useCartRevalidation(hydrated);
@@ -160,7 +161,7 @@ export default function CheckoutPage() {
             {lines.map((l) => (
               <li key={l.variantId} className="flex gap-3 py-4 first:pt-0">
                 <div className="relative h-20 w-16 shrink-0 bg-muted">
-                  <Image src={l.image ?? "/samples/bag-1.svg"} alt={l.name} fill sizes="64px" className="object-cover" />
+                  <SafeImage src={l.image ?? "/samples/bag-1.svg"} alt={l.name} sizes="64px" className="object-cover" />
                 </div>
                 <div className="flex-1 text-sm">
                   <p className="font-medium">{l.name}</p>
@@ -168,7 +169,18 @@ export default function CheckoutPage() {
                     {l.color} · Qty {l.quantity}
                   </p>
                 </div>
-                <p className="text-sm">{formatPrice(l.unitPrice * l.quantity)}</p>
+                <p className="text-right text-sm">
+                  {l.originalPrice !== undefined && l.originalPrice > l.unitPrice ? (
+                    <>
+                      <span className="font-medium text-sale">{formatPrice(l.unitPrice * l.quantity)}</span>
+                      <span className="block text-muted-foreground line-through">
+                        {formatPrice(l.originalPrice * l.quantity)}
+                      </span>
+                    </>
+                  ) : (
+                    formatPrice(l.unitPrice * l.quantity)
+                  )}
+                </p>
               </li>
             ))}
           </ul>
@@ -181,6 +193,12 @@ export default function CheckoutPage() {
               <dd>{formatPrice(subtotal + (delivery ?? 0))}</dd>
             </div>
           </dl>
+          {savings > 0 && (
+            <p className="mt-3 flex items-center justify-between border border-sale/30 bg-sale/5 px-3 py-2 text-sm font-medium text-sale">
+              <span>You are saving</span>
+              <span>{formatPrice(savings)}</span>
+            </p>
+          )}
           <p className="mt-2 text-xs text-muted-foreground">
             Delivery charge is based on your district. You pay the total in cash on delivery.
           </p>

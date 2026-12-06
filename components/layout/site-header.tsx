@@ -10,9 +10,11 @@ import {
   ShoppingBag01Icon,
   Menu01Icon,
   ArrowDown01Icon,
+  Cancel01Icon,
 } from "@hugeicons/core-free-icons";
 import { useCategories } from "@/lib/hooks/use-categories";
 import { useCartCount } from "@/lib/cart/cart-store";
+import { useCartUi } from "@/lib/cart/cart-ui-store";
 import { buildTree } from "@/lib/categories";
 import { categoryPath } from "@/lib/slug";
 import type { Category } from "@/types/category";
@@ -27,7 +29,8 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
 
   const [activeId, setActiveId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [cartOpen, setCartOpen] = useState(false);
+  const cartOpen = useCartUi((s) => s.open);
+  const setCartOpen = useCartUi((s) => s.setOpen);
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -94,7 +97,7 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
             <div className="flex items-center">
               <button
                 aria-label="Open menu"
-                className="md:hidden p-1.5 -ml-1.5"
+                className="md:hidden cursor-pointer p-1.5 -ml-1.5"
                 onClick={() => setMenuOpen(true)}
               >
                 <HugeiconsIcon icon={Menu01Icon} size={22} strokeWidth={1.5} />
@@ -115,15 +118,16 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
             <div className="flex items-center justify-end gap-4">
               <button
                 aria-label="Search"
+                aria-expanded={searchOpen}
                 onClick={() => setSearchOpen((v) => !v)}
-                className="p-1.5"
+                className={`cursor-pointer p-1.5 transition-colors ${searchOpen ? "bg-muted" : "hover:bg-muted"}`}
               >
                 <HugeiconsIcon icon={Search01Icon} size={20} strokeWidth={1.5} />
               </button>
               <button
                 aria-label="Open cart"
                 onClick={() => setCartOpen(true)}
-                className="relative p-1.5"
+                className="relative cursor-pointer p-1.5 transition-colors hover:bg-muted"
               >
                 <HugeiconsIcon icon={ShoppingBag01Icon} size={20} strokeWidth={1.5} />
                 {count > 0 && (
@@ -166,7 +170,7 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
                       aria-label={`Show ${category.name} subcategories`}
                       aria-expanded={isOpen}
                       onClick={() => setActiveId(isOpen ? null : category.id)}
-                      className="p-1"
+                      className="cursor-pointer p-1"
                     >
                       <HugeiconsIcon
                         icon={ArrowDown01Icon}
@@ -226,23 +230,45 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
           </>
         )}
 
-        {/* Search drop-down */}
+        {/* Search drop-down: dims the page, slides in, and the field has a solid
+            black border so it can't be missed. */}
         {searchOpen && (
-          <div className="absolute left-0 right-0 top-full border-b border-border bg-background">
-            <form onSubmit={submitSearch} className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-5">
-              <HugeiconsIcon icon={Search01Icon} size={20} strokeWidth={1.5} className="text-muted-foreground" />
-              <input
-                ref={searchRef}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search bags"
-                className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
-              />
-              <button type="submit" className="text-[11px] uppercase tracking-[0.18em] hover:underline underline-offset-4">
-                Search
-              </button>
-            </form>
-          </div>
+          <>
+            <div
+              aria-hidden
+              onClick={() => setSearchOpen(false)}
+              className="anim-fade-in absolute left-0 right-0 top-full h-[100dvh] bg-foreground/40"
+            />
+            <div className="anim-search-drop absolute left-0 right-0 top-full border-b border-foreground bg-background">
+              <form onSubmit={submitSearch} role="search" className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-6 md:gap-3">
+                <label className="flex min-w-0 flex-1 items-center gap-3 border-2 border-foreground bg-background px-4 py-3 focus-within:ring-4 focus-within:ring-foreground/15">
+                  <HugeiconsIcon icon={Search01Icon} size={22} strokeWidth={1.75} className="shrink-0" />
+                  <input
+                    ref={searchRef}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search bags"
+                    aria-label="Search bags"
+                    className="w-full min-w-0 bg-transparent text-lg outline-none placeholder:text-muted-foreground"
+                  />
+                </label>
+                <button
+                  type="submit"
+                  className="cursor-pointer self-stretch bg-foreground px-5 text-[11px] font-medium uppercase tracking-[0.18em] text-background transition-colors hover:bg-foreground/90"
+                >
+                  Search
+                </button>
+                <button
+                  type="button"
+                  aria-label="Close search"
+                  onClick={() => setSearchOpen(false)}
+                  className="cursor-pointer p-2 transition-colors hover:bg-muted"
+                >
+                  <HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={1.5} />
+                </button>
+              </form>
+            </div>
+          </>
         )}
       </header>
 

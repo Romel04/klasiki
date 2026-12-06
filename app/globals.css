@@ -59,7 +59,33 @@
   html { scroll-behavior: smooth; }
   body { @apply bg-background text-foreground antialiased; }
   :focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+  /* Tailwind v4 resets buttons to the default arrow cursor. Anything clickable
+     gets the hand; disabled controls keep their own cursor-not-allowed. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"] { cursor: pointer; }
 }
+
+/* Small, quiet motion. All of it is switched off for "reduce motion". */
+@keyframes label-swap {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes search-drop {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.anim-label-swap { animation: label-swap 320ms cubic-bezier(0.2, 0.6, 0.2, 1) both; }
+.anim-search-drop { animation: search-drop 220ms cubic-bezier(0.2, 0.6, 0.2, 1) both; }
+.anim-fade-in { animation: fade-in 220ms ease-out both; }
 
 /* Slow, quiet image zoom used on single-image cards/tiles */
 .img-zoom { transition: transform 700ms cubic-bezier(0.2, 0.6, 0.2, 1); }
@@ -68,5 +94,6 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .img-zoom { transition: none; }
+  .anim-label-swap, .anim-search-drop, .anim-fade-in { animation: none; }
   .group:hover .img-zoom { transform: none; }
 }
