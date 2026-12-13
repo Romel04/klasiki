@@ -79,7 +79,10 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   <div className="flex flex-1 flex-col justify-between text-sm">
                     <div>
                       <p className="font-medium">{l.name}</p>
-                      <p className="text-muted-foreground">{l.color}</p>
+                      <p className="text-muted-foreground">
+                        {l.color}
+                        {l.isPreorder && <span className="ml-2 text-[10px] uppercase tracking-[0.14em]">Pre-order</span>}
+                      </p>
                       <p className="mt-1">
                         {l.originalPrice != null && l.originalPrice > l.unitPrice ? (
                           <>

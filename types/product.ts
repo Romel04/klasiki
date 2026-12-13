@@ -24,6 +24,8 @@ export interface Product {
   isFeatured: boolean;
   isBestSelling: boolean;
   isNewArrival: boolean;
+  // Orderable at zero stock. Set per product in the admin (not per colour).
+  isPreorder: boolean;
   stockQty: number;
   // Undefined when the API doesn't say; only `false` means hidden.
   isActive?: boolean;

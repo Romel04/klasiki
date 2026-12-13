@@ -1,22 +1,25 @@
 import Link from "next/link";
 import type { Product } from "@/types/product";
-import { availableStock, cardImages } from "@/lib/product-utils";
+import { cardImages, productAvailability } from "@/lib/product-utils";
 import { formatPrice } from "@/lib/format";
 import { productPath } from "@/lib/slug";
 import { CardCarousel } from "./card-carousel";
 
 export function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
-  const soldOut = availableStock(product) <= 0;
+  const availability = productAvailability(product);
+  const soldOut = availability === "sold_out";
+  const preorder = availability === "preorder";
   const onSale = product.discountPrice != null;
   const href = productPath(product);
   const images = cardImages(product);
 
   return (
     <div className="group">
-      <CardCarousel images={images} alt={product.name} href={href} priority={priority}>
-        {soldOut && <Tag>Sold out</Tag>}
-        {!soldOut && product.isNewArrival && <Tag>New</Tag>}
-        {!soldOut && onSale && <Tag sale>Sale</Tag>}
+      <CardCarousel images={images} alt={product.name} href={href} priority={priority} dimmed={soldOut}>
+        {soldOut && <Tag solid>Sold out</Tag>}
+        {preorder && <Tag>Pre-order</Tag>}
+        {!soldOut && !preorder && product.isNewArrival && <Tag>New</Tag>}
+        {!soldOut && !preorder && onSale && <Tag sale>Sale</Tag>}
       </CardCarousel>
 
       <Link href={href} className="mt-3 block space-y-1">
@@ -36,11 +39,11 @@ export function ProductCard({ product, priority }: { product: Product; priority?
   );
 }
 
-function Tag({ children, sale }: { children: React.ReactNode; sale?: boolean }) {
+function Tag({ children, sale, solid }: { children: React.ReactNode; sale?: boolean; solid?: boolean }) {
   return (
     <span
-      className={`px-2 py-1 text-[10px] font-medium uppercase tracking-[0.14em] ${
-        sale ? "bg-sale text-white" : "bg-background text-foreground"
+      className={`px-2.5 py-1 text-xs font-medium uppercase tracking-[0.12em] ${
+        sale ? "bg-sale text-white" : solid ? "bg-foreground text-background" : "bg-background text-foreground"
       }`}
     >
       {children}

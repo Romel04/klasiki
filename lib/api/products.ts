@@ -32,6 +32,7 @@ interface ApiProduct {
   is_best_selling: boolean;
   is_new_arrival: boolean;
   is_featured: boolean;
+  is_preorder?: boolean;
   is_active?: boolean;
   images?: ApiImage[];
   // Confirmed live: nested variants come back camelCase.
@@ -66,6 +67,7 @@ function fromApiProduct(p: ApiProduct): Product {
     isFeatured: p.is_featured,
     isBestSelling: p.is_best_selling,
     isNewArrival: p.is_new_arrival,
+    isPreorder: p.is_preorder === true,
     stockQty: p.stock_qty,
     isActive: p.is_active,
     images: (p.images ?? [])

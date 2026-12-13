@@ -10,6 +10,7 @@ import {
   ShoppingBag01Icon,
   Menu01Icon,
   ArrowDown01Icon,
+  ArrowRight01Icon,
   Cancel01Icon,
 } from "@hugeicons/core-free-icons";
 import { useCategories } from "@/lib/hooks/use-categories";
@@ -70,12 +71,11 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
     router.push(`/search?q=${encodeURIComponent(q)}`);
   }
 
-  const activeNode = tree.find((n) => n.category.id === activeId);
-  const hasPanel = !!activeNode && activeNode.children.length > 0;
-
   return (
     <>
-      <header ref={headerRef} className="sticky top-0 z-40 bg-background">
+      {/* md:-top-8 lets the 32px utility bar scroll away while the logo row and
+          category nav stay stuck: the sticky header is 108px, not 140px. */}
+      <header ref={headerRef} className="sticky top-0 z-40 bg-background md:-top-8">
         {/* Utility bar */}
         <div className="hidden md:block bg-foreground text-white">
           <div className="mx-auto flex h-8 max-w-[1600px] items-center justify-between px-6 text-[11px] uppercase tracking-[0.18em]">
@@ -97,7 +97,7 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
             <div className="flex items-center">
               <button
                 aria-label="Open menu"
-                className="md:hidden cursor-pointer p-1.5 -ml-1.5"
+                className="-ml-2.5 flex h-11 w-11 cursor-pointer items-center justify-center md:hidden"
                 onClick={() => setMenuOpen(true)}
               >
                 <HugeiconsIcon icon={Menu01Icon} size={22} strokeWidth={1.5} />
@@ -120,18 +120,18 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
                 aria-label="Search"
                 aria-expanded={searchOpen}
                 onClick={() => setSearchOpen((v) => !v)}
-                className={`cursor-pointer p-1.5 transition-colors ${searchOpen ? "bg-muted" : "hover:bg-muted"}`}
+                className={`flex h-11 w-11 cursor-pointer items-center justify-center transition-colors ${searchOpen ? "bg-muted" : "hover:bg-muted"}`}
               >
                 <HugeiconsIcon icon={Search01Icon} size={20} strokeWidth={1.5} />
               </button>
               <button
                 aria-label="Open cart"
                 onClick={() => setCartOpen(true)}
-                className="relative cursor-pointer p-1.5 transition-colors hover:bg-muted"
+                className="relative flex h-11 w-11 cursor-pointer items-center justify-center transition-colors hover:bg-muted"
               >
                 <HugeiconsIcon icon={ShoppingBag01Icon} size={20} strokeWidth={1.5} />
                 {count > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center bg-foreground px-1 text-[10px] font-medium text-background">
+                  <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center bg-foreground px-1 text-[10px] font-medium text-background">
                     {count}
                   </span>
                 )}
@@ -140,10 +140,12 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
           </div>
         </div>
 
-        {/* Category nav (desktop) — submenus open on click via the arrow */}
-        <nav className="hidden md:block border-b border-border">
+        {/* Category nav (desktop). A category with sub-categories is a button:
+            clicking it opens a small dropdown under it (never on hover).
+            A category without any is a plain link. */}
+        <nav className="hidden md:block border-b border-border" aria-label="Categories">
           <ul className="mx-auto flex h-11 max-w-[1600px] items-center justify-center gap-10 px-6">
-            <li className="flex items-center">
+            <li className="flex h-full items-center">
               <Link
                 href="/shop"
                 onClick={() => setActiveId(null)}
@@ -155,80 +157,70 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
             {tree.map(({ category, children }) => {
               const hasChildren = children.length > 0;
               const isOpen = activeId === category.id;
+              const labelClass =
+                "text-[12px] font-medium uppercase tracking-[0.16em] hover:underline underline-offset-8";
+
+              if (!hasChildren) {
+                return (
+                  <li key={category.id} className="flex h-full items-center">
+                    <Link href={categoryPath(category)} onClick={() => setActiveId(null)} className={labelClass}>
+                      {category.name}
+                    </Link>
+                  </li>
+                );
+              }
+
               return (
-                <li key={category.id} className="flex items-center gap-0.5">
-                  <Link
-                    href={categoryPath(category)}
-                    onClick={() => setActiveId(null)}
-                    className="text-[12px] font-medium uppercase tracking-[0.16em] hover:underline underline-offset-8"
+                <li key={category.id} className="relative flex h-full items-center">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`submenu-${category.id}`}
+                    onClick={() => setActiveId(isOpen ? null : category.id)}
+                    className={`flex h-full cursor-pointer items-center gap-1.5 ${labelClass} ${isOpen ? "underline" : ""}`}
                   >
                     {category.name}
-                  </Link>
-                  {hasChildren && (
-                    <button
-                      type="button"
-                      aria-label={`Show ${category.name} subcategories`}
-                      aria-expanded={isOpen}
-                      onClick={() => setActiveId(isOpen ? null : category.id)}
-                      className="cursor-pointer p-1"
+                    <HugeiconsIcon
+                      icon={ArrowDown01Icon}
+                      size={14}
+                      strokeWidth={2}
+                      className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
+
+                  {isOpen && (
+                    <div
+                      id={`submenu-${category.id}`}
+                      className="anim-search-drop absolute left-1/2 top-full z-50 mt-px w-64 -translate-x-1/2 border border-foreground bg-background"
                     >
-                      <HugeiconsIcon
-                        icon={ArrowDown01Icon}
-                        size={14}
-                        strokeWidth={2}
-                        className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                      />
-                    </button>
+                      <ul className="py-2">
+                        {children.map((child) => (
+                          <li key={child.id}>
+                            <Link
+                              href={categoryPath(child)}
+                              onClick={() => setActiveId(null)}
+                              className="block px-5 py-2.5 text-sm text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
+                            >
+                              {child.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <Link
+                        href={categoryPath(category)}
+                        onClick={() => setActiveId(null)}
+                        className="flex items-center justify-between border-t border-border px-5 py-3.5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors hover:bg-muted"
+                      >
+                        Shop all {category.name}
+                        <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2} />
+                      </Link>
+                    </div>
                   )}
                 </li>
               );
             })}
           </ul>
         </nav>
-
-        {/* Mega menu panel */}
-        {hasPanel && activeNode && (
-          <>
-            {/* Dims the page behind the panel so it reads as a separate layer;
-                clicking it closes the menu. 9rem ≈ the header's own height. */}
-            <div
-              aria-hidden
-              onClick={() => setActiveId(null)}
-              className="absolute left-0 right-0 top-full hidden h-[calc(100vh-9rem)] bg-foreground/25 md:block"
-            />
-            <div className="absolute left-0 right-0 top-full hidden border-b border-foreground bg-background md:block">
-              <div className="mx-auto grid max-w-[1600px] grid-cols-4 gap-10 px-6 py-8">
-                <div>
-                  <p className="mb-4 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-                    {activeNode.category.name}
-                  </p>
-                  <ul className="space-y-2.5 text-sm">
-                    <li>
-                      <Link
-                        href={categoryPath(activeNode.category)}
-                        onClick={() => setActiveId(null)}
-                        className="font-medium hover:underline underline-offset-4"
-                      >
-                        Shop all {activeNode.category.name}
-                      </Link>
-                    </li>
-                    {activeNode.children.map((child) => (
-                      <li key={child.id}>
-                        <Link
-                          href={categoryPath(child)}
-                          onClick={() => setActiveId(null)}
-                          className="text-foreground/80 hover:text-foreground hover:underline underline-offset-4"
-                        >
-                          {child.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </>
-        )}
 
         {/* Search drop-down: dims the page, slides in, and the field has a solid
             black border so it can't be missed. */}

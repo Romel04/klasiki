@@ -8,7 +8,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { useCartStore } from "@/lib/cart/cart-store";
 import { useCartUi } from "@/lib/cart/cart-ui-store";
-import { galleryImages, unitPriceFor } from "@/lib/product-utils";
+import { availabilityFor, galleryImages, maxQtyFor, unitPriceFor } from "@/lib/product-utils";
 import { formatPrice } from "@/lib/format";
 import { categoryPath } from "@/lib/slug";
 import { swatchColor } from "@/lib/colors";
@@ -37,7 +37,10 @@ export function ProductDetail({ product }: { product: Product }) {
   const original = selected.price ?? product.price;
   const unit = unitPriceFor(product, hasVariants ? selected : undefined);
   const onSale = unit < original;
-  const soldOut = selected.stock <= 0;
+  const availability = availabilityFor(product.isPreorder, selected.stock);
+  const soldOut = availability === "sold_out";
+  const preorder = availability === "preorder";
+  const maxQty = maxQtyFor(product.isPreorder, selected.stock);
   const inCart = useCartStore((s) => s.lines.some((l) => l.variantId === selected.id));
   const showGo = !soldOut && inCart && addedKey === `${selected.id}:${qty}`;
 
@@ -54,11 +57,12 @@ export function ProductDetail({ product }: { product: Product }) {
       unitPrice: unit,
       quantity: qty,
       image: images[0],
-      maxStock: selected.stock,
+      maxStock: maxQty,
+      isPreorder: preorder,
       originalPrice: original,
     });
     setAddedKey(`${selected.id}:${qty}`);
-    toast.success(`${product.name} added to cart`);
+    toast.success(preorder ? `${product.name} added to cart as a pre-order` : `${product.name} added to cart`);
   }
 
   function handleClick() {
@@ -68,8 +72,8 @@ export function ProductDetail({ product }: { product: Product }) {
 
   // Keyed on the label so the text slides in fresh each time it changes.
   const buttonLabel = (
-    <span key={showGo ? "go" : soldOut ? "sold" : "add"} className="anim-label-swap inline-flex items-center justify-center gap-2">
-      {soldOut ? "Sold out" : showGo ? "Go to cart" : "Add to cart"}
+    <span key={showGo ? "go" : soldOut ? "sold" : preorder ? "pre" : "add"} className="anim-label-swap inline-flex items-center justify-center gap-2">
+      {soldOut ? "Sold out" : showGo ? "Go to cart" : preorder ? "Pre-order" : "Add to cart"}
       {showGo && <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2} />}
     </span>
   );
@@ -115,6 +119,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   <VariantOption
                     key={v.id}
                     variant={v}
+                    isPreorder={product.isPreorder}
                     selected={v.id === variantId}
                     onSelect={() => {
                       setVariantId(v.id);
@@ -138,15 +143,21 @@ export function ProductDetail({ product }: { product: Product }) {
               <span className="w-10 text-center text-sm" aria-live="polite">{qty}</span>
               <button
                 aria-label="Increase quantity"
-                onClick={() => setQty((q) => Math.min(selected.stock, q + 1))}
-                disabled={qty >= selected.stock}
+                onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
+                disabled={qty >= maxQty}
                 className="h-11 w-11 hover:bg-muted disabled:opacity-40"
               >
                 +
               </button>
             </div>
-            <p className={`text-xs ${!soldOut && selected.stock <= 5 ? "text-sale" : "text-muted-foreground"}`}>
-              {soldOut ? "Out of stock" : selected.stock <= 5 ? `Only ${selected.stock} left` : "In stock"}
+            <p className={`text-xs ${availability === "in_stock" && selected.stock <= 5 ? "text-sale" : "text-muted-foreground"}`}>
+              {soldOut
+                ? "Out of stock"
+                : preorder
+                  ? "Pre-order"
+                  : selected.stock <= 5
+                    ? `Only ${selected.stock} left`
+                    : "In stock"}
             </p>
           </div>
 
@@ -157,6 +168,13 @@ export function ProductDetail({ product }: { product: Product }) {
           >
             {buttonLabel}
           </button>
+
+          {preorder && (
+            <p className="mt-4 border border-border px-3 py-2 text-xs leading-relaxed">
+              This colour is out of stock right now. Order it as a pre-order and we will ship it as soon as it is
+              back in stock.
+            </p>
+          )}
 
           <p className="mt-4 text-xs text-muted-foreground">
             Cash on delivery. Delivery charge is added at checkout by district.
@@ -204,14 +222,17 @@ export function ProductDetail({ product }: { product: Product }) {
 
 function VariantOption({
   variant,
+  isPreorder,
   selected,
   onSelect,
 }: {
   variant: ProductVariant;
+  isPreorder: boolean;
   selected: boolean;
   onSelect: () => void;
 }) {
-  const out = variant.stock <= 0;
+  // Out of stock only blocks the colour when it cannot be pre-ordered.
+  const out = availabilityFor(isPreorder, variant.stock) === "sold_out";
   const hex = swatchColor(variant.color);
 
   if (!hex) {
@@ -236,7 +257,7 @@ function VariantOption({
       disabled={out}
       aria-pressed={selected}
       aria-label={out ? `${variant.color} (sold out)` : variant.color}
-      title={out ? `${variant.color} — sold out` : variant.color}
+      title={out ? `${variant.color} — sold out` : variant.stock <= 0 ? `${variant.color} — pre-order` : variant.color}
       className={`relative h-9 w-9 border border-border p-0.5 transition-colors disabled:cursor-not-allowed ${
         selected ? "outline outline-1 outline-offset-2 outline-foreground" : "hover:border-foreground"
       }`}

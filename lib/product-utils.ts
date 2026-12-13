@@ -51,6 +51,29 @@ export function availableStock(p: Product) {
   return p.variants.length > 0 ? p.variants.reduce((sum, v) => sum + v.stock, 0) : p.stockQty;
 }
 
+// Pre-order products can be ordered at zero stock. The backend does not check
+// or reduce stock for those orders, so there is no real quantity limit: cap it
+// at something sensible instead.
+export const PREORDER_MAX_QTY = 10;
+
+export type Availability = "in_stock" | "preorder" | "sold_out";
+
+// Stock in hand always wins: a pre-order product that has stock behaves like a
+// normal one. Pre-order only applies once the stock reaches zero.
+export function availabilityFor(isPreorder: boolean, stock: number): Availability {
+  if (stock > 0) return "in_stock";
+  return isPreorder ? "preorder" : "sold_out";
+}
+
+export function maxQtyFor(isPreorder: boolean, stock: number): number {
+  const a = availabilityFor(isPreorder, stock);
+  return a === "in_stock" ? stock : a === "preorder" ? PREORDER_MAX_QTY : 0;
+}
+
+export function productAvailability(p: Product): Availability {
+  return availabilityFor(p.isPreorder, availableStock(p));
+}
+
 export function getUnitPrice(p: Product) {
   return p.discountPrice ?? p.price;
 }

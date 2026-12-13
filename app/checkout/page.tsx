@@ -30,6 +30,7 @@ export default function CheckoutPage() {
   const clear = useCartStore((s) => s.clear);
   // Re-check prices/stock against the live products before the customer pays.
   const { checking } = useCartRevalidation(hydrated);
+  const hasPreorder = lines.some((l) => l.isPreorder);
 
   const {
     register,
@@ -167,6 +168,7 @@ export default function CheckoutPage() {
                   <p className="font-medium">{l.name}</p>
                   <p className="text-muted-foreground">
                     {l.color} · Qty {l.quantity}
+                    {l.isPreorder && " · Pre-order"}
                   </p>
                 </div>
                 <p className="text-right text-sm">
@@ -197,6 +199,11 @@ export default function CheckoutPage() {
             <p className="mt-3 flex items-center justify-between border border-sale/30 bg-sale/5 px-3 py-2 text-sm font-medium text-sale">
               <span>You are saving</span>
               <span>{formatPrice(savings)}</span>
+            </p>
+          )}
+          {hasPreorder && (
+            <p className="mt-3 border border-border px-3 py-2 text-xs leading-relaxed">
+              Your order includes pre-order items. They ship once back in stock, so delivery may take longer.
             </p>
           )}
           <p className="mt-2 text-xs text-muted-foreground">

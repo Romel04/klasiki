@@ -27,7 +27,7 @@ export function Hero() {
         style={{ objectPosition: HERO_FOCUS }}
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1600px] px-6 pb-12 text-white md:pb-16">
+      <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1600px] px-4 pb-12 text-white md:px-6 md:pb-16">
         {/* <p className="mb-4 text-[11px] uppercase tracking-[0.22em] text-white/70">The collection</p> */}
         <h1 className="max-w-xl font-serif text-4xl font-medium leading-[1.05] md:text-6xl">
           Quiet luxury,
@@ -37,13 +37,13 @@ export function Hero() {
         <div className="mt-8 flex gap-3">
           <Link
             href="/shop"
-            className="bg-white px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground transition-colors hover:bg-white/85"
+            className="bg-white px-7 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-foreground transition-colors hover:bg-white/85"
           >
             Shop all
           </Link>
           <Link
             href="/shop?new=1"
-            className="border border-white px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors hover:bg-white hover:text-foreground"
+            className="border border-white px-7 py-3.5 text-xs font-medium uppercase tracking-[0.16em] transition-colors hover:bg-white hover:text-foreground"
           >
             New arrivals
           </Link>

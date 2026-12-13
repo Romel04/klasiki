@@ -22,12 +22,18 @@ export function CardCarousel({
   alt,
   href,
   priority,
+  autoplay = true,
+  dimmed = false,
   children,
 }: {
   images: string[];
   alt: string;
   href: string;
   priority?: boolean;
+  // On by default (the client asked for it). Pass autoplay={false} to switch it off.
+  autoplay?: boolean;
+  // Fades the photos (used for sold-out products).
+  dimmed?: boolean;
   children?: React.ReactNode; // overlay badges
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -43,7 +49,7 @@ export function CardCarousel({
   useEffect(() => {
     const root = rootRef.current;
     const row = rowRef.current;
-    if (!multi || !root || !row) return;
+    if (!autoplay || !multi || !root || !row) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const observer = new IntersectionObserver(
@@ -73,7 +79,7 @@ export function CardCarousel({
       clearTimeout(start);
       clearInterval(timer);
     };
-  }, [multi, images.length]);
+  }, [autoplay, multi, images.length]);
 
   function onScroll() {
     const el = rowRef.current;
@@ -99,7 +105,7 @@ export function CardCarousel({
       onFocusCapture={() => (paused.current = true)}
       onBlurCapture={() => (paused.current = false)}
       onTouchStart={() => (stopped.current = true)}
-      className="relative aspect-[4/5] overflow-hidden bg-muted"
+      className={`relative aspect-[4/5] overflow-hidden bg-muted ${dimmed ? "[&_img]:opacity-55" : ""}`}
     >
       <div
         ref={rowRef}

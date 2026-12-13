@@ -12,7 +12,10 @@ export interface CartLine {
   originalPrice?: number;
   quantity: number;
   image?: string;
+  // Highest quantity the customer can add (the stock, or the pre-order cap).
   maxStock: number;
+  // True when this line is being ordered at zero stock (a pre-order).
+  isPreorder?: boolean;
 }
 
 // Result of re-checking a cart line against the live product.
@@ -22,6 +25,7 @@ export interface CartLineUpdate {
   unitPrice?: number;
   originalPrice?: number;
   maxStock?: number;
+  isPreorder?: boolean;
 }
 
 interface CartState {
@@ -76,6 +80,7 @@ export const useCartStore = create<CartState>()(
                 unitPrice: u.unitPrice ?? l.unitPrice,
                 originalPrice: u.originalPrice ?? l.originalPrice,
                 maxStock,
+                isPreorder: u.isPreorder ?? l.isPreorder,
                 quantity: Math.max(1, Math.min(l.quantity, maxStock)),
               };
             });

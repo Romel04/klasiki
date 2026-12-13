@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ApiError } from "@/lib/api/http";
 import { getProduct } from "@/lib/api/products";
-import { unitPriceFor } from "@/lib/product-utils";
+import { availabilityFor, maxQtyFor, unitPriceFor } from "@/lib/product-utils";
 import { useCartStore, type CartLineUpdate } from "./cart-store";
 
 const TIMEOUT_MS = 15_000;
@@ -53,15 +53,29 @@ export function useCartRevalidation(ready: boolean) {
           continue;
         }
         const stock = variant ? variant.stock : product.stockQty;
-        if (stock <= 0) {
+        // Use the live flag, never one saved in the cart: the admin can toggle it.
+        const availability = availabilityFor(product.isPreorder, stock);
+        if (availability === "sold_out") {
           updates.push({ variantId: line.variantId, remove: true });
           continue;
         }
+        const maxQty = maxQtyFor(product.isPreorder, stock);
+        const isPreorder = availability === "preorder";
         const price = unitPriceFor(product, variant);
         const original = variant?.price ?? product.price;
-        const customerVisible = price !== line.unitPrice || stock !== line.maxStock || line.quantity > stock;
+        const customerVisible =
+          price !== line.unitPrice ||
+          maxQty !== line.maxStock ||
+          line.quantity > maxQty ||
+          isPreorder !== Boolean(line.isPreorder);
         if (customerVisible || original !== line.originalPrice) {
-          updates.push({ variantId: line.variantId, unitPrice: price, originalPrice: original, maxStock: stock });
+          updates.push({
+            variantId: line.variantId,
+            unitPrice: price,
+            originalPrice: original,
+            maxStock: maxQty,
+            isPreorder,
+          });
           if (customerVisible) changedForCustomer = true;
         }
       }
