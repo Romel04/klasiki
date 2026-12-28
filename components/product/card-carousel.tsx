@@ -148,12 +148,12 @@ export function CardCarousel({
           )}
           <div
             aria-hidden
-            className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 bg-background/85 px-2 py-1.5"
+            className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2 bg-background/90 px-2.5 py-2"
           >
             {images.map((_, i) => (
               <span
                 key={i}
-                className={`h-1.5 w-1.5 transition-colors ${i === index ? "bg-foreground" : "bg-foreground/25"}`}
+                className={`pen-dot transition-colors ${i === index ? "bg-foreground" : "bg-foreground/25"}`}
               />
             ))}
           </div>

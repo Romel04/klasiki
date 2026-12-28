@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Product } from "@/types/product";
-import { cardImages, productAvailability } from "@/lib/product-utils";
+import { cardImages, cardPrice, productAvailability } from "@/lib/product-utils";
 import { formatPrice } from "@/lib/format";
 import { productPath } from "@/lib/slug";
 import { CardCarousel } from "./card-carousel";
@@ -9,7 +9,8 @@ export function ProductCard({ product, priority }: { product: Product; priority?
   const availability = productAvailability(product);
   const soldOut = availability === "sold_out";
   const preorder = availability === "preorder";
-  const onSale = product.discountPrice != null;
+  const { price, original, from } = cardPrice(product);
+  const onSale = price < original;
   const href = productPath(product);
   const images = cardImages(product);
 
@@ -23,15 +24,16 @@ export function ProductCard({ product, priority }: { product: Product; priority?
       </CardCarousel>
 
       <Link href={href} className="mt-3 block space-y-1">
-        <h3 className="text-sm leading-snug">{product.name}</h3>
+        <h3 className="leading-snug">{product.name}</h3>
         <p className="text-sm">
+          {from && "From "}
           {onSale ? (
             <>
-              <span className="font-medium text-sale">{formatPrice(product.discountPrice!)}</span>{" "}
-              <span className="text-muted-foreground line-through">{formatPrice(product.price)}</span>
+              <span className="font-medium text-sale">{formatPrice(price)}</span>{" "}
+              <span className="text-muted-foreground line-through">{formatPrice(original)}</span>
             </>
           ) : (
-            <span className="font-medium">{formatPrice(product.price)}</span>
+            <span className="font-medium">{formatPrice(price)}</span>
           )}
         </p>
       </Link>
@@ -42,7 +44,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
 function Tag({ children, sale, solid }: { children: React.ReactNode; sale?: boolean; solid?: boolean }) {
   return (
     <span
-      className={`px-2.5 py-1 text-xs font-medium uppercase tracking-[0.12em] ${
+      className={`px-2.5 py-1 text-xs font-medium ${
         sale ? "bg-sale text-white" : solid ? "bg-foreground text-background" : "bg-background text-foreground"
       }`}
     >

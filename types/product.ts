@@ -7,7 +7,10 @@ export interface ProductImage {
 
 export interface ProductVariant {
   id: string;
-  color: string;
+  // Full name shown in the cart, e.g. "Black / L".
+  label: string;
+  // What the customer picks from, colour first: { color: "Black", size: "L" }.
+  options: Record<string, string>;
   stock: number;
   price?: number;
   discountPrice?: number;
@@ -31,7 +34,12 @@ export interface Product {
   isActive?: boolean;
   // Empty on the list endpoint; filled on GET /products/{id}.
   images: ProductImage[];
+  // Only variants that are switched on in the admin.
   variants: ProductVariant[];
+  // Sold as a set (backend unit "set"): its bundled products are what's inside.
+  isSet: boolean;
+  // Products the admin paired with this one (detail endpoint only).
+  bundleIds: string[];
 }
 
 export interface Pagination {

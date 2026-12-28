@@ -94,7 +94,7 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
             )}
             <p
               aria-hidden
-              className="pointer-events-none absolute bottom-3 right-3 bg-background/85 px-2 py-1 text-[11px] tabular-nums md:hidden"
+              className="pointer-events-none absolute bottom-3 right-3 bg-background/85 px-2 py-1 text-sm tabular-nums md:hidden"
             >
               {index + 1} / {images.length}
             </p>

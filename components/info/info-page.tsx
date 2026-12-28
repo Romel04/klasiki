@@ -1,8 +1,31 @@
+import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, WHATSAPP_NUMBER } from "@/lib/site";
+
+const link = "font-medium text-foreground underline underline-offset-4 hover:no-underline";
+
+export function ContactLinks() {
+  return (
+    <ul className="space-y-3">
+      <li>
+        Phone: <a href={`tel:${CONTACT_PHONE_TEL}`} className={link}>{CONTACT_PHONE_DISPLAY}</a>
+      </li>
+      <li>
+        WhatsApp:{" "}
+        <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className={link}>
+          Start a chat
+        </a>
+      </li>
+      <li>
+        Email: <a href={`mailto:${CONTACT_EMAIL}`} className={link}>{CONTACT_EMAIL}</a>
+      </li>
+    </ul>
+  );
+}
+
 export function InfoPage({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-2xl px-6 py-16 md:py-24">
-      <h1 className="mb-8 font-serif text-4xl font-medium leading-tight md:text-5xl">{title}</h1>
-      <div className="space-y-5 text-sm leading-relaxed text-foreground/80">{children}</div>
+      <h1 className="mb-8 font-serif text-3xl font-normal leading-tight md:text-4xl">{title}</h1>
+      <div className="space-y-5 leading-relaxed text-foreground/80">{children}</div>
     </div>
   );
 }

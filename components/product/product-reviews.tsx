@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { SafeImage } from "@/components/ui/safe-image";
 import { createReview, getProductReviews } from "@/lib/api/reviews";
 
 function Stars({ value, size = "text-base" }: { value: number; size?: string }) {
@@ -25,7 +26,7 @@ function formatDate(iso?: string) {
 }
 
 export function ProductReviews({ productId }: { productId: string }) {
-  const { data: reviews = [], isLoading } = useQuery({
+  const { data: reviews = [], isLoading, isError } = useQuery({
     queryKey: ["reviews", productId],
     queryFn: () => getProductReviews(productId),
     staleTime: 60_000,
@@ -37,12 +38,12 @@ export function ProductReviews({ productId }: { productId: string }) {
     <section id="reviews" className="mx-auto max-w-[1400px] px-4 pb-16 md:px-6 md:pb-24">
       <div className="border-t border-border pt-12">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-serif text-2xl font-medium md:text-3xl">Customer reviews</h2>
+          <h2 className="font-serif text-2xl font-normal md:text-3xl">Customer reviews</h2>
           {reviews.length > 0 && (
             <p className="flex items-center gap-3 text-sm">
               <Stars value={average} />
               <span className="text-muted-foreground">
-                {average.toFixed(1)} · {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
+                {average.toFixed(1)} from {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
               </span>
             </p>
           )}
@@ -56,6 +57,8 @@ export function ProductReviews({ productId }: { productId: string }) {
                   <div key={i} className="h-20 animate-pulse bg-muted" />
                 ))}
               </div>
+            ) : isError ? (
+              <p className="text-sm text-muted-foreground">Reviews didn&apos;t load. Refresh the page to try again.</p>
             ) : reviews.length === 0 ? (
               <p className="text-sm text-muted-foreground">No reviews yet. Be the first to write one.</p>
             ) : (
@@ -68,11 +71,32 @@ export function ProductReviews({ productId }: { productId: string }) {
                         <span className="text-xs text-muted-foreground">{formatDate(r.createdAt)}</span>
                       )}
                     </div>
-                    <p className="mt-2 text-sm font-medium">{r.reviewerName}</p>
+                    <p className="mt-2 break-words text-sm font-medium">{r.reviewerName}</p>
                     {r.comment && (
-                      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground/80">
+                      <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-foreground/80">
                         {r.comment}
                       </p>
+                    )}
+                    {r.images.length > 0 && (
+                      <ul className="mt-4 flex gap-2">
+                        {r.images.map((src, i) => (
+                          <li key={src}>
+                            <a
+                              href={src}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="relative block h-24 w-20 bg-muted"
+                            >
+                              <SafeImage
+                                src={src}
+                                alt={`Photo ${i + 1} from ${r.reviewerName}`}
+                                sizes="80px"
+                                className="object-cover"
+                              />
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
                     )}
                   </li>
                 ))}
@@ -115,7 +139,7 @@ function ReviewForm({ productId }: { productId: string }) {
         </p>
         <button
           onClick={() => setSent(false)}
-          className="mt-4 text-xs uppercase tracking-[0.14em] underline underline-offset-4"
+          className="mt-4 text-xs underline underline-offset-4"
         >
           Write another
         </button>
@@ -178,7 +202,7 @@ function ReviewForm({ productId }: { productId: string }) {
       <button
         type="submit"
         disabled={!canSend}
-        className="w-full bg-foreground py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] text-background transition-colors hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-40"
+        className="w-full bg-foreground py-3.5 text-sm font-medium text-background transition-colors hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {submit.isPending ? "Sending…" : "Submit review"}
       </button>

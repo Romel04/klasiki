@@ -10,11 +10,9 @@ export default async function HomePage() {
   const data = await getHomeData().catch(() => null);
 
   const topLevel = data?.categories.filter((c) => !c.parentId) ?? [];
-  // Until the admin flags products as featured, fall back to the latest ones.
-  const trending = data && data.featured.length > 0 ? data.featured : (data?.latest ?? []);
 
   const tabs: RailTab[] = [
-    { key: "trending", label: "Trending", href: "/shop?f=featured", products: trending },
+    { key: "trending", label: "Trending", href: "/shop?f=featured", products: data?.trending ?? [] },
     { key: "best", label: "Best sellers", href: "/shop?f=best", products: data?.bestSelling ?? [] },
     { key: "new", label: "New arrivals", href: "/shop?f=new", products: data?.arrivals ?? [] },
   ];

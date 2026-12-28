@@ -15,6 +15,7 @@ const HELP_LINKS = [
   { href: "/track-order", label: "Track order" },
   { href: "/shipping", label: "Shipping & delivery" },
   { href: "/exchange-return", label: "Exchange & returns" },
+  { href: "/contact", label: "Contact" },
 ];
 
 const COMPANY_LINKS = [
@@ -53,7 +54,7 @@ export async function SiteFooter() {
               </a>
             </div>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">
-              Handcrafted leather bags. Quiet luxury, made with care.
+              Clothing, accessories and home goods. Quiet luxury, made with care.
             </p>
             <ul className="mt-6 flex items-center gap-3">
               {INSTAGRAM_URL && (
@@ -103,10 +104,8 @@ export async function SiteFooter() {
           <p>
             © <Year /> Klasiki. All rights reserved.
           </p>
-          <p className="uppercase tracking-[0.18em]">
-            <span className="whitespace-nowrap">Cash on delivery</span>
-            {" · "}
-            <span className="whitespace-nowrap">Confirmation via bKash</span>
+          <p className="">
+            Cash on delivery
           </p>
         </div>
       </div>
@@ -125,7 +124,7 @@ function FooterColumn({
 }) {
   return (
     <div className={className}>
-      <h4 className="mb-5 text-[11px] uppercase tracking-[0.18em] text-white/50">
+      <h4 className="mb-5 text-sm text-white/50">
         {title}
       </h4>
       <ul className="space-y-3 text-sm">{children}</ul>

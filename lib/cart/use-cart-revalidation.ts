@@ -68,9 +68,12 @@ export function useCartRevalidation(ready: boolean) {
           maxQty !== line.maxStock ||
           line.quantity > maxQty ||
           isPreorder !== Boolean(line.isPreorder);
-        if (customerVisible || original !== line.originalPrice) {
+        // Carts saved before sizes were shown only say "Black": fill in the rest.
+        const label = variant?.label ?? "";
+        if (customerVisible || original !== line.originalPrice || label !== line.color) {
           updates.push({
             variantId: line.variantId,
+            color: label,
             unitPrice: price,
             originalPrice: original,
             maxStock: maxQty,

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { categoryPath } from "@/lib/slug";
-import { getProducts } from "@/lib/api/products";
+import { getProducts, withDetails } from "@/lib/api/products";
 import { ProductGrid } from "@/components/product/product-grid";
 import type { Category } from "@/types/category";
 import type { Product, ProductQuery } from "@/types/product";
@@ -57,13 +57,13 @@ export async function ProductListing({
   const sp = await searchParams;
   const q = searchMode ? first(sp.q)?.trim() : undefined;
   const f = first(sp.f) ?? (first(sp.new) === "1" ? "new" : "all");
-  const page = Math.max(1, Number(first(sp.page)) || 1);
+  const page = Math.max(1, Math.floor(Number(first(sp.page))) || 1);
 
   if (searchMode && !q) {
     return (
       <Shell title="Search" count={null}>
         <p className="py-16 text-center text-sm text-muted-foreground">
-          Type something in the search box to find a bag.
+          Use the search icon at the top to find a product.
         </p>
       </Shell>
     );
@@ -80,14 +80,15 @@ export async function ProductListing({
       // subcategory, merge, and paginate here (fine while the catalog is small).
       const results = await Promise.all(
         categoryIds.map((id) =>
-          getProducts({ ...base, category_id: id, limit: 100 }),
+          getProducts({ ...base, category_id: id, limit: 100 }, { images: false }),
         ),
       );
       const map = new Map<string, Product>();
       results.forEach((r) => r.items.forEach((p) => map.set(p.id, p)));
       const all = [...map.values()];
       total = all.length;
-      items = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+      // Load photos only for the products on this page.
+      items = await withDetails(all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
     } else {
       const r = await getProducts({
         ...base,
@@ -145,7 +146,7 @@ export async function ProductListing({
       )}
 
       {totalPages > 1 && (
-        <nav className="mt-14 flex items-center justify-center gap-6 text-[11px] uppercase tracking-[0.18em]">
+        <nav className="mt-14 flex items-center justify-center gap-6 text-sm">
           {page > 1 ? (
             <Link
               href={href(basePath, { f, q, page: page - 1 })}
@@ -187,7 +188,7 @@ function Shell({
   return (
     <div className="mx-auto max-w-[1600px] px-4 py-10 md:px-6 md:py-14">
       <div className="mb-8 flex items-baseline gap-3">
-        <h1 className="font-serif text-4xl font-medium leading-tight md:text-5xl">
+        <h1 className="font-serif text-3xl font-normal leading-tight md:text-4xl">
           {title}
         </h1>
         {count !== null && (
@@ -213,7 +214,7 @@ function Chip({
   return (
     <Link
       href={href}
-      className={`border px-4 py-2 text-[11px] uppercase tracking-[0.14em] transition-colors ${
+      className={`border px-4 py-2 text-sm transition-colors ${
         active
           ? "border-foreground bg-foreground text-background"
           : "border-border hover:border-foreground"

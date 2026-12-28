@@ -5,6 +5,8 @@ export interface CartLine {
   productId: string;
   variantId: string;
   name: string;
+  // The chosen variant, e.g. "Black / L". Still called `color` so carts saved
+  // in customers' browsers keep working. Empty when there is nothing to choose.
   color: string;
   unitPrice: number;
   // Price before discount. Optional: carts saved before this existed don't have it
@@ -22,6 +24,7 @@ export interface CartLine {
 export interface CartLineUpdate {
   variantId: string;
   remove?: boolean;
+  color?: string;
   unitPrice?: number;
   originalPrice?: number;
   maxStock?: number;
@@ -50,7 +53,8 @@ export const useCartStore = create<CartState>()(
           return {
             lines: s.lines.map((l) =>
               l.variantId === line.variantId
-                ? { ...l, quantity: Math.min(l.quantity + line.quantity, l.maxStock) }
+                ? // The new line carries today's price and stock; only the count adds up.
+                  { ...line, quantity: Math.min(l.quantity + line.quantity, line.maxStock) }
                 : l,
             ),
           };
@@ -77,6 +81,7 @@ export const useCartStore = create<CartState>()(
               const maxStock = u.maxStock ?? l.maxStock;
               return {
                 ...l,
+                color: u.color ?? l.color,
                 unitPrice: u.unitPrice ?? l.unitPrice,
                 originalPrice: u.originalPrice ?? l.originalPrice,
                 maxStock,

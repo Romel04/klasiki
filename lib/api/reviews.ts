@@ -1,7 +1,5 @@
 import type { Review } from "@/types/review";
-import { apiJson } from "./http";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { apiJson, errorMessage, sendRequest } from "./http";
 
 // The Swagger doc doesn't show the response row, so this reads the likely
 // snake_case names and also accepts camelCase. If a field ever looks empty,
@@ -14,6 +12,7 @@ interface ApiReview {
   comment?: string | null;
   created_at?: string;
   createdAt?: string;
+  images?: { image_url?: string | null }[];
 }
 
 function fromApi(r: ApiReview): Review {
@@ -23,6 +22,7 @@ function fromApi(r: ApiReview): Review {
     rating: Math.min(5, Math.max(1, Number(r.rating) || 0)),
     comment: r.comment?.trim() || undefined,
     createdAt: r.created_at ?? r.createdAt,
+    images: (r.images ?? []).flatMap((i) => (i.image_url ? [i.image_url] : [])),
   };
 }
 
@@ -44,7 +44,7 @@ export interface NewReview {
 
 // POST /products/{id}/reviews — the review is held until an admin approves it.
 export async function createReview(productId: string, v: NewReview): Promise<void> {
-  const res = await fetch(`${API_URL}/products/${productId}/reviews`, {
+  const res = await sendRequest(`/products/${productId}/reviews`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -53,13 +53,5 @@ export async function createReview(productId: string, v: NewReview): Promise<voi
       comment: v.comment?.trim() || undefined,
     }),
   });
-  if (!res.ok) {
-    let msg = "We couldn't send your review. Please try again.";
-    try {
-      const m = (await res.json())?.message;
-      if (Array.isArray(m)) msg = m.join(", ");
-      else if (typeof m === "string" && m) msg = m;
-    } catch {}
-    throw new Error(msg);
-  }
+  if (!res.ok) throw new Error(await errorMessage(res, "We couldn't send your review. Please try again."));
 }

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
   const description =
     product.description?.replace(/\s+/g, " ").trim().slice(0, 160) ||
-    "Handcrafted leather bags from Klasiki.";
+    `${product.name} from Klasiki.`;
   const image = product.images[0]?.url;
 
   return {
@@ -52,15 +52,28 @@ async function ProductContent({ params }: { params: Params }) {
   }
   if (!product) notFound();
 
-  const related = await getRelatedProducts(product.categoryId, product.id).catch(() => []);
+  const [relatedAll, bundled] = await Promise.all([
+    getRelatedProducts(product.categoryId, product.id).catch(() => []),
+    Promise.all(product.bundleIds.map((b) => getProductCached(b).catch(() => null))),
+  ]);
+  const pairs = bundled.filter((p) => p !== null);
+  const related = relatedAll.filter((p) => !product.bundleIds.includes(p.id));
 
   return (
     <>
       <ProductDetail product={product} />
+      {pairs.length > 0 && (
+        <section className="mx-auto max-w-[1400px] px-4 pb-16 md:px-6 md:pb-24">
+          <h2 className="mb-8 font-serif text-2xl md:text-3xl">
+            {product.isSet ? "What's in the set" : "Goes well with this"}
+          </h2>
+          <ProductGrid products={pairs} />
+        </section>
+      )}
       <ProductReviews productId={product.id} />
       {related.length > 0 && (
         <section className="mx-auto max-w-[1400px] px-4 pb-24 md:px-6">
-          <h2 className="mb-8 font-serif text-2xl font-medium md:text-3xl">You may also like</h2>
+          <h2 className="mb-8 font-serif text-2xl font-normal md:text-3xl">You may also like</h2>
           <ProductGrid products={related} />
         </section>
       )}

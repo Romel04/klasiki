@@ -14,6 +14,11 @@ function cloudinaryLoader({ src, width, quality }: ImageLoaderProps) {
 const isCloudinary = (src: string) =>
   src.startsWith("https://res.cloudinary.com/") && src.includes("/image/upload/");
 
+// The admin accepts any image link, but Next's optimizer rejects hosts missing
+// from next.config.ts. Load those directly instead of breaking the page.
+const canOptimize = (src: string) =>
+  src.startsWith("/") || isCloudinary(src) || src.startsWith("https://placehold.co/");
+
 type SafeImageProps = Omit<ImageProps, "src" | "alt" | "fill" | "loader" | "onError" | "onLoad" | "ref"> & {
   src: string;
   alt: string;
@@ -48,6 +53,7 @@ export function SafeImage({ src, alt, ...rest }: SafeImageProps) {
         alt={alt}
         fill
         loader={isCloudinary(src) ? cloudinaryLoader : undefined}
+        unoptimized={!canOptimize(src)}
         onLoad={() => setLoadedSrc(src)}
         onError={() => setFailedSrc(src)}
       />

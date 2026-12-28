@@ -7,8 +7,8 @@ import {
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
 
-// Sits right under the hero: for a cash-on-delivery shop, "pay when it
-// arrives" is what a first-time buyer needs to see before anything else.
+// Sits right under the hero: how payment works is what a first-time buyer needs
+// to see before anything else. Keep it in step with lib/site.ts PAYMENT_NOTE.
 const ITEMS = [
   { icon: Wallet01Icon, title: "Cash on delivery", text: "Pay when it arrives", href: undefined },
   { icon: DeliveryTruck01Icon, title: "Delivery nationwide", text: "Across Bangladesh", href: undefined },
@@ -25,7 +25,7 @@ export function TrustStrip() {
             <>
               <HugeiconsIcon icon={i.icon} size={26} strokeWidth={1.5} className="shrink-0" />
               <span>
-                <span className="block text-xs font-medium uppercase tracking-[0.14em]">{i.title}</span>
+                <span className="block text-xs font-medium">{i.title}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">{i.text}</span>
               </span>
             </>

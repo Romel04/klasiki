@@ -1,7 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import type { Category } from "@/types/category";
-import { getCategoryImage } from "@/lib/product-utils";
 import { categoryPath } from "@/lib/slug";
 
 // A compact row of up to three tiles (about 40vh on desktop instead of a
@@ -32,7 +31,7 @@ export function CategoryTiles({ categories }: { categories: Category[] }) {
       </ul>
 
       {rest.length > 0 && (
-        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-xs uppercase tracking-[0.16em]">
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-xs">
           <span className="text-muted-foreground">Also shop</span>
           {rest.map((c) => (
             <Link key={c.id} href={categoryPath(c)} className="underline underline-offset-4">
@@ -48,18 +47,13 @@ export function CategoryTiles({ categories }: { categories: Category[] }) {
 function Tile({ category, className, sizes }: { category: Category; className: string; sizes: string }) {
   return (
     <Link href={categoryPath(category)} className={`group relative block overflow-hidden bg-muted ${className}`}>
-      <Image
-        src={getCategoryImage(category.imageUrl, category.id)}
-        alt={category.name}
-        fill
-        sizes={sizes}
-        className="img-zoom object-cover"
-      />
-      {/* Stronger than before so white text stays readable on light photos. */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 p-5 text-white md:p-6">
-        <h2 className="font-serif text-2xl font-medium md:text-3xl">{category.name}</h2>
-      </div>
+      {category.imageUrl && (
+        <SafeImage src={category.imageUrl} alt="" sizes={sizes} className="img-zoom object-cover" />
+      )}
+      {/* A solid name plate stays readable on any photo, light or dark. */}
+      <h2 className="absolute bottom-0 left-0 bg-background py-3 pl-1 pr-5 font-serif text-xl md:text-2xl">
+        {category.name}
+      </h2>
     </Link>
   );
 }

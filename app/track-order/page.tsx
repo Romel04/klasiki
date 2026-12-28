@@ -6,7 +6,7 @@ import { NOT_FOUND, trackOrder } from "@/lib/api/orders";
 import { formatPrice } from "@/lib/format";
 
 const field =
-  "w-full border border-border bg-white px-3 py-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground";
+  "w-full border border-border bg-background px-3 py-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground";
 
 const LABELS: Record<string, string> = {
   pending: "Order placed",
@@ -35,7 +35,7 @@ export default function TrackOrderPage() {
 
   return (
     <div className="mx-auto max-w-xl px-6 py-16 md:py-24">
-      <h1 className="font-serif text-4xl font-medium leading-tight md:text-5xl">
+      <h1 className="font-serif text-3xl font-normal leading-tight md:text-4xl">
         Track your order
       </h1>
       <p className="mt-3 text-sm text-muted-foreground">
@@ -50,7 +50,7 @@ export default function TrackOrderPage() {
         className="mt-8 space-y-5"
       >
         <label className="block space-y-2">
-          <span className="text-[11px] uppercase tracking-[0.16em]">
+          <span className="text-sm">
             Order number
           </span>
           <input
@@ -60,7 +60,7 @@ export default function TrackOrderPage() {
           />
         </label>
         <label className="block space-y-2">
-          <span className="text-[11px] uppercase tracking-[0.16em]">
+          <span className="text-sm">
             Phone number
           </span>
           <input
@@ -73,21 +73,21 @@ export default function TrackOrderPage() {
         <button
           type="submit"
           disabled={track.isPending}
-          className="w-full bg-foreground py-4 text-[11px] font-medium uppercase tracking-[0.18em] text-background hover:bg-foreground/90 disabled:opacity-60"
+          className="w-full bg-foreground py-4 text-sm font-medium text-background hover:bg-foreground/90 disabled:opacity-60"
         >
           {track.isPending ? "Looking up…" : "Track order"}
         </button>
       </form>
 
       {errorText && (
-        <p className="mt-6 text-sm text-destructive">{errorText}</p>
+        <p role="alert" className="mt-6 text-sm text-destructive">{errorText}</p>
       )}
 
       {order && (
         <div className="mt-12 border-t border-border pt-8">
           <div className="flex items-baseline justify-between">
             <p className="text-lg font-medium">{order.orderNumber}</p>
-            <span className="border border-foreground px-3 py-1 text-[10px] uppercase tracking-[0.16em]">
+            <span className="border border-foreground px-3 py-1 text-xs">
               {LABELS[order.status] ?? order.status}
             </span>
           </div>
@@ -95,7 +95,7 @@ export default function TrackOrderPage() {
           <ol className="mt-8 space-y-6 border-l border-border pl-6">
             {order.history.map((h, i) => (
               <li key={i} className="relative">
-                <span className="absolute -left-[29px] top-1.5 h-2 w-2 bg-foreground" />
+                <span className="pen-dot absolute -left-[28px] top-1.5 bg-foreground" />
                 <p className="text-sm font-medium">
                   {LABELS[h.status] ?? h.status}
                 </p>

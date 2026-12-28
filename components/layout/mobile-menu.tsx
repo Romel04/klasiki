@@ -36,12 +36,12 @@ export function MobileMenu({
         aria-modal="true"
         aria-label="Menu"
         inert={!open}
-        className={`absolute inset-y-0 left-0 w-[85%] max-w-sm bg-background transition-transform duration-300 ${
+        className={`absolute inset-y-0 left-0 w-[85%] max-w-sm overflow-y-auto bg-background transition-transform duration-300 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="flex h-14 items-center justify-between border-b border-border px-4">
-          <span className="text-[11px] uppercase tracking-[0.18em]">Menu</span>
+          <span className="text-sm">Menu</span>
           <button aria-label="Close menu" onClick={onClose} className="p-1.5">
             <HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={1.5} />
           </button>
@@ -49,7 +49,7 @@ export function MobileMenu({
 
         <ul className="divide-y divide-border">
           <li>
-            <Link href="/shop" onClick={onClose} className="block px-4 py-4 text-sm uppercase tracking-[0.14em]">
+            <Link href="/shop" onClick={onClose} className="block px-4 py-4 text-sm">
               Shop all
             </Link>
           </li>
@@ -59,7 +59,7 @@ export function MobileMenu({
                 <Link
                   href={categoryPath(category)}
                   onClick={onClose}
-                  className="text-sm uppercase tracking-[0.14em]"
+                  className="text-sm"
                 >
                   {category.name}
                 </Link>
@@ -87,8 +87,13 @@ export function MobileMenu({
             </li>
           ))}
           <li>
-            <Link href="/track-order" onClick={onClose} className="block px-4 py-4 text-sm uppercase tracking-[0.14em]">
+            <Link href="/track-order" onClick={onClose} className="block px-4 py-4 text-sm">
               Track order
+            </Link>
+          </li>
+          <li>
+            <Link href="/contact" onClick={onClose} className="block px-4 py-4 text-sm">
+              Contact
             </Link>
           </li>
         </ul>

@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import { getCategories } from "@/lib/api/categories";
-import { getProduct, getProducts } from "@/lib/api/products";
+import { getProduct, getProducts, withDetails } from "@/lib/api/products";
 import { ApiError } from "@/lib/api/http";
 
 // Server-only cached loaders (Cache Components is on). They THROW on failure
@@ -13,18 +13,24 @@ export async function getHomeData() {
 
   const [categories, featured, bestSelling, arrivals, latest] = await Promise.all([
     getCategories(),
-    getProducts({ is_featured: true, limit: 8 }),
-    getProducts({ is_best_selling: true, limit: 8 }),
-    getProducts({ is_new_arrival: true, limit: 8 }),
-    getProducts({ limit: 8 }),
+    getProducts({ is_featured: true, limit: 8 }, { images: false }),
+    getProducts({ is_best_selling: true, limit: 8 }, { images: false }),
+    getProducts({ is_new_arrival: true, limit: 8 }, { images: false }),
+    getProducts({ limit: 8 }, { images: false }),
   ]);
+
+  // The lists overlap, so load each product's photos once. "Latest" is only
+  // shown when nothing is featured.
+  const trending = featured.items.length > 0 ? featured.items : latest.items;
+  const unique = new Map([...trending, ...bestSelling.items, ...arrivals.items].map((p) => [p.id, p]));
+  const detailed = new Map((await withDetails([...unique.values()])).map((p) => [p.id, p]));
+  const pick = (items: typeof trending) => items.map((p) => detailed.get(p.id) ?? p);
 
   return {
     categories,
-    featured: featured.items,
-    bestSelling: bestSelling.items,
-    arrivals: arrivals.items,
-    latest: latest.items,
+    trending: pick(trending),
+    bestSelling: pick(bestSelling.items),
+    arrivals: pick(arrivals.items),
   };
 }
 

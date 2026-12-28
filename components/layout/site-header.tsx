@@ -78,7 +78,7 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
       <header ref={headerRef} className="sticky top-0 z-40 bg-background md:-top-8">
         {/* Utility bar */}
         <div className="hidden md:block bg-foreground text-white">
-          <div className="mx-auto flex h-8 max-w-[1600px] items-center justify-between px-6 text-[11px] uppercase tracking-[0.18em]">
+          <div className="mx-auto flex h-8 max-w-[1600px] items-center justify-between px-6 text-sm">
             <span>Cash on delivery across Bangladesh</span>
             <div className="flex items-center gap-6">
               <Link href="/track-order" className="hover:underline underline-offset-4">
@@ -131,7 +131,7 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
               >
                 <HugeiconsIcon icon={ShoppingBag01Icon} size={20} strokeWidth={1.5} />
                 {count > 0 && (
-                  <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center bg-foreground px-1 text-[10px] font-medium text-background">
+                  <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center bg-foreground px-1 text-xs font-medium text-background">
                     {count}
                   </span>
                 )}
@@ -149,7 +149,7 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
               <Link
                 href="/shop"
                 onClick={() => setActiveId(null)}
-                className="text-[12px] font-medium uppercase tracking-[0.16em] hover:underline underline-offset-8"
+                className="text-sm font-medium hover:underline underline-offset-8"
               >
                 All
               </Link>
@@ -158,7 +158,7 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
               const hasChildren = children.length > 0;
               const isOpen = activeId === category.id;
               const labelClass =
-                "text-[12px] font-medium uppercase tracking-[0.16em] hover:underline underline-offset-8";
+                "text-sm font-medium hover:underline underline-offset-8";
 
               if (!hasChildren) {
                 return (
@@ -209,7 +209,7 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
                       <Link
                         href={categoryPath(category)}
                         onClick={() => setActiveId(null)}
-                        className="flex items-center justify-between border-t border-border px-5 py-3.5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors hover:bg-muted"
+                        className="flex items-center justify-between border-t border-border px-5 py-3.5 text-sm font-medium transition-colors hover:bg-muted"
                       >
                         Shop all {category.name}
                         <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2} />
@@ -239,14 +239,14 @@ export function SiteHeader({ initialCategories }: { initialCategories?: Category
                     ref={searchRef}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search bags"
-                    aria-label="Search bags"
+                    placeholder="Search products"
+                    aria-label="Search products"
                     className="w-full min-w-0 bg-transparent text-lg outline-none placeholder:text-muted-foreground"
                   />
                 </label>
                 <button
                   type="submit"
-                  className="cursor-pointer self-stretch bg-foreground px-5 text-[11px] font-medium uppercase tracking-[0.18em] text-background transition-colors hover:bg-foreground/90"
+                  className="cursor-pointer self-stretch bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-foreground/90"
                 >
                   Search
                 </button>

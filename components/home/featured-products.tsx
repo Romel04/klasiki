@@ -41,7 +41,7 @@ export function FeaturedProducts({ tabs }: { tabs: RailTab[] }) {
                 aria-selected={active}
                 aria-controls="rail-panel"
                 onClick={() => setActiveKey(t.key)}
-                className={`-mb-px min-h-11 border-b-2 pb-1 font-serif text-xl font-medium transition-colors md:text-3xl ${
+                className={`-mb-px min-h-11 border-b-2 pb-1 font-serif text-xl font-normal transition-colors md:text-3xl ${
                   active
                     ? "border-foreground text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
@@ -54,7 +54,7 @@ export function FeaturedProducts({ tabs }: { tabs: RailTab[] }) {
         </div>
         <Link
           href={tab.href}
-          className="shrink-0 pb-3 text-xs uppercase tracking-[0.16em] underline underline-offset-4"
+          className="shrink-0 pb-3 text-xs underline underline-offset-4"
         >
           View all
         </Link>

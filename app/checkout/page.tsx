@@ -2,21 +2,21 @@
 
 import Link from "next/link";
 import { SafeImage } from "@/components/ui/safe-image";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { checkoutSchema, type CheckoutValues } from "@/lib/validators/checkout";
+import { checkoutSchema, LIMITS, type CheckoutValues } from "@/lib/validators/checkout";
 import { createOrder } from "@/lib/api/orders";
 import { useDistricts, useThanas } from "@/lib/hooks/use-locations";
 import { useCartLines, useCartSavings, useCartStore, useCartSubtotal } from "@/lib/cart/cart-store";
 import { useCartHydrated } from "@/lib/cart/use-cart-hydrated";
 import { useCartRevalidation } from "@/lib/cart/use-cart-revalidation";
 import { formatPrice } from "@/lib/format";
-
-const LAST_ORDER_KEY = "klasiki_last_order";
+import { NO_PHOTO } from "@/lib/product-utils";
+import { saveLastOrder } from "@/lib/last-order";
+import { PAYMENT_NOTE } from "@/lib/site";
 
 const field =
   "w-full border border-border bg-background px-3 py-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground disabled:opacity-50";
@@ -35,7 +35,7 @@ export default function CheckoutPage() {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setValue,
     formState: { errors },
   } = useForm<CheckoutValues>({
@@ -51,28 +51,36 @@ export default function CheckoutPage() {
     },
   });
 
-  const districtId = watch("districtId");
-  const { data: districts } = useDistricts();
+  const districtId = useWatch({ control, name: "districtId" });
+  const { data: districts, isError: districtsFailed, isFetching: districtsLoading, refetch } = useDistricts();
   const { data: thanas } = useThanas(districtId);
   const delivery = districts?.find((d) => d.id === districtId)?.deliveryCharge;
+
+  // Blocks a second submit that lands before the button is disabled.
+  const sending = useRef(false);
 
   const place = useMutation({
     mutationFn: (values: CheckoutValues) => createOrder(values, lines),
     onSuccess: (order, values) => {
-      sessionStorage.setItem(
-        LAST_ORDER_KEY,
-        JSON.stringify({
-          ...order,
-          name: values.customerName,
-          phone: values.customerPhone,
-          items: lines.map((l) => ({ name: l.name, color: l.color, quantity: l.quantity })),
-        }),
-      );
+      saveLastOrder({
+        ...order,
+        name: values.customerName,
+        phone: values.customerPhone,
+        items: lines.map((l) => ({ name: l.name, color: l.color, quantity: l.quantity })),
+      });
       clear();
       router.push("/order-confirmation");
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Couldn't place your order."),
+    onError: () => {
+      sending.current = false;
+    },
   });
+
+  function submitOrder(values: CheckoutValues) {
+    if (sending.current) return;
+    sending.current = true;
+    place.mutate(values);
+  }
 
   // Orders can take a while on a cold backend. Warn before the tab is closed
   // mid-request so a customer doesn't leave and then place the order twice.
@@ -94,7 +102,7 @@ export default function CheckoutPage() {
         <p className="text-sm text-muted-foreground">Your cart is empty.</p>
         <Link
           href="/shop"
-          className="mt-6 inline-block border border-foreground px-7 py-3.5 text-[11px] uppercase tracking-[0.18em] hover:bg-foreground hover:text-background transition-colors"
+          className="mt-6 inline-block border border-foreground px-7 py-3.5 text-sm hover:bg-foreground hover:text-background transition-colors"
         >
           Continue shopping
         </Link>
@@ -104,13 +112,13 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14">
-      <h1 className="font-serif text-4xl font-medium leading-tight md:text-5xl">Checkout</h1>
+      <h1 className="mb-10 font-serif text-3xl font-normal leading-tight md:text-4xl">Checkout</h1>
 
-      <form onSubmit={handleSubmit((v) => !place.isPending && place.mutate(v))} className="grid gap-12 md:grid-cols-[1fr_380px]">
+      <form onSubmit={(e) => void handleSubmit(submitOrder)(e)} className="grid gap-12 md:grid-cols-[1fr_380px]">
         <div className="space-y-6">
           <div className="grid gap-5 md:grid-cols-2">
             <Field label="Full name" error={errors.customerName?.message}>
-              <input className={field} autoComplete="name" {...register("customerName")} />
+              <input className={field} maxLength={LIMITS.name} autoComplete="name" {...register("customerName")} />
             </Field>
             <Field label="Mobile number" error={errors.customerPhone?.message}>
               <input className={field} inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" {...register("customerPhone")} />
@@ -118,11 +126,11 @@ export default function CheckoutPage() {
           </div>
 
           <Field label="Email (optional)" error={errors.customerEmail?.message}>
-            <input className={field} type="email" autoComplete="email" {...register("customerEmail")} />
+            <input className={field} type="email" maxLength={LIMITS.email} autoComplete="email" {...register("customerEmail")} />
           </Field>
 
           <Field label="Delivery address" error={errors.shippingAddress?.message}>
-            <textarea className={field} rows={3} placeholder="House, road, area…" {...register("shippingAddress")} />
+            <textarea className={field} rows={3} maxLength={LIMITS.address} placeholder="House, road, area, thana" {...register("shippingAddress")} />
           </Field>
 
           <div className="grid gap-5 md:grid-cols-2">
@@ -131,7 +139,7 @@ export default function CheckoutPage() {
                 className={field}
                 {...register("districtId", { onChange: () => setValue("thanaId", "") })}
               >
-                <option value="">Select district</option>
+                <option value="">{districtsLoading && !districts ? "Loading districts…" : "Select district"}</option>
                 {districts?.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}
@@ -139,36 +147,51 @@ export default function CheckoutPage() {
                 ))}
               </select>
             </Field>
-            <Field label="Thana (optional)">
-              <select className={field} disabled={!districtId} {...register("thanaId")}>
-                <option value="">Select thana</option>
-                {thanas?.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            {/* Most districts have no thanas set up yet; an empty list helps nobody. */}
+            {thanas && thanas.length > 0 && (
+              <Field label="Thana (optional)">
+                <select className={field} {...register("thanaId")}>
+                  <option value="">Select thana</option>
+                  {thanas.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
           </div>
+          {districtsFailed && !districts && (
+            <div role="alert" className="flex flex-wrap items-center gap-x-4 gap-y-2 border border-destructive px-4 py-3 text-sm">
+              <p>The district list didn&apos;t load, so we can&apos;t work out delivery yet.</p>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                disabled={districtsLoading}
+                className="font-medium underline underline-offset-4 disabled:opacity-50"
+              >
+                {districtsLoading ? "Loading…" : "Load districts again"}
+              </button>
+            </div>
+          )}
 
           <Field label="Order notes (optional)">
-            <textarea className={field} rows={2} placeholder="Anything we should know?" {...register("specialNotes")} />
+            <textarea className={field} rows={2} maxLength={LIMITS.notes} placeholder="Anything we should know?" {...register("specialNotes")} />
           </Field>
         </div>
 
         <aside className="h-fit border border-border p-6 md:sticky md:top-32">
-          <h2 className="mb-5 text-[11px] uppercase tracking-[0.18em]">Order summary</h2>
+          <h2 className="mb-5 text-sm">Order summary</h2>
           <ul className="divide-y divide-border">
             {lines.map((l) => (
               <li key={l.variantId} className="flex gap-3 py-4 first:pt-0">
                 <div className="relative h-20 w-16 shrink-0 bg-muted">
-                  <SafeImage src={l.image ?? "/samples/bag-1.svg"} alt={l.name} sizes="64px" className="object-cover" />
+                  <SafeImage src={l.image ?? NO_PHOTO} alt={l.name} sizes="64px" className="object-cover" />
                 </div>
                 <div className="flex-1 text-sm">
                   <p className="font-medium">{l.name}</p>
                   <p className="text-muted-foreground">
-                    {l.color} · Qty {l.quantity}
-                    {l.isPreorder && " · Pre-order"}
+                    {[l.color, `Qty ${l.quantity}`, l.isPreorder && "Pre-order"].filter(Boolean).join(", ")}
                   </p>
                 </div>
                 <p className="text-right text-sm">
@@ -207,13 +230,20 @@ export default function CheckoutPage() {
             </p>
           )}
           <p className="mt-2 text-xs text-muted-foreground">
-            Delivery charge is based on your district. You pay the total in cash on delivery.
+            {PAYMENT_NOTE}
           </p>
+
+          {/* Stays on the page: a toast could vanish before "call us first" is read. */}
+          {place.isError && (
+            <p role="alert" className="mt-5 border border-destructive px-4 py-3 text-sm leading-relaxed">
+              {place.error.message}
+            </p>
+          )}
 
           <button
             type="submit"
             disabled={place.isPending || checking}
-            className="mt-6 w-full bg-foreground py-4 text-[11px] font-medium uppercase tracking-[0.18em] text-background transition-colors hover:bg-foreground/90 disabled:opacity-60"
+            className="mt-6 w-full bg-foreground py-4 text-sm font-medium text-background transition-colors hover:bg-foreground/90 disabled:opacity-60"
           >
             {place.isPending ? "Placing order…" : checking ? "Checking availability…" : "Place order"}
           </button>
@@ -232,7 +262,7 @@ export default function CheckoutPage() {
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
     <label className="block space-y-2">
-      <span className="text-[11px] uppercase tracking-[0.16em]">{label}</span>
+      <span className="text-sm">{label}</span>
       {children}
       {error && <span className="block text-xs text-destructive">{error}</span>}
     </label>

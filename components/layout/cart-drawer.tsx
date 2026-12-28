@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { NO_PHOTO } from "@/lib/product-utils";
 import { productPath } from "@/lib/slug";
 import { SafeImage } from "@/components/ui/safe-image";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -46,7 +47,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         }`}
       >
         <div className="flex h-14 items-center justify-between border-b border-border px-5">
-          <span className="text-[11px] uppercase tracking-[0.18em]">Cart ({lines.length})</span>
+          <span className="text-sm">Cart ({lines.reduce((n, l) => n + l.quantity, 0)})</span>
           <button aria-label="Close cart" onClick={onClose} className="p-1.5">
             <HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={1.5} />
           </button>
@@ -58,7 +59,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             <Link
               href="/shop"
               onClick={onClose}
-              className="border border-foreground px-6 py-3 text-[11px] uppercase tracking-[0.18em] hover:bg-foreground hover:text-background transition-colors"
+              className="border border-foreground px-6 py-3 text-sm hover:bg-foreground hover:text-background transition-colors"
             >
               Continue shopping
             </Link>
@@ -70,7 +71,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 <li key={l.variantId} className="flex gap-4 py-5">
                   <Link href={productPath({ id: l.productId, name: l.name })} onClick={onClose} className="relative h-28 w-22 shrink-0 bg-muted">
                     <SafeImage
-                      src={l.image ?? "/samples/bag-1.svg"}
+                      src={l.image ?? NO_PHOTO}
                       alt={l.name}
                       sizes="88px"
                       className="object-cover"
@@ -81,7 +82,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       <p className="font-medium">{l.name}</p>
                       <p className="text-muted-foreground">
                         {l.color}
-                        {l.isPreorder && <span className="ml-2 text-[10px] uppercase tracking-[0.14em]">Pre-order</span>}
+                        {l.isPreorder && <span className="ml-2 text-xs">Pre-order</span>}
                       </p>
                       <p className="mt-1">
                         {l.originalPrice != null && l.originalPrice > l.unitPrice ? (
@@ -117,7 +118,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       </div>
                       <button
                         onClick={() => remove(l.variantId)}
-                        className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground hover:underline underline-offset-4"
+                        className="text-sm text-muted-foreground hover:text-foreground hover:underline underline-offset-4"
                       >
                         Remove
                       </button>
@@ -144,7 +145,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               <Link
                 href="/checkout"
                 onClick={onClose}
-                className="block bg-foreground py-3.5 text-center text-[11px] uppercase tracking-[0.18em] text-background hover:bg-foreground/90"
+                className="block bg-foreground py-3.5 text-center text-sm text-background hover:bg-foreground/90"
               >
                 Checkout
               </Link>

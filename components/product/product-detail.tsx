@@ -8,10 +8,11 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { useCartStore } from "@/lib/cart/cart-store";
 import { useCartUi } from "@/lib/cart/cart-ui-store";
-import { availabilityFor, galleryImages, maxQtyFor, unitPriceFor } from "@/lib/product-utils";
+import { availabilityFor, defaultVariant, galleryImages, maxQtyFor, unitPriceFor } from "@/lib/product-utils";
 import { formatPrice } from "@/lib/format";
 import { categoryPath } from "@/lib/slug";
-import { swatchColor } from "@/lib/colors";
+import { PAYMENT_NOTE } from "@/lib/site";
+import { OptionPicker } from "./option-picker";
 import { ProductGallery } from "./product-gallery";
 
 export function ProductDetail({ product }: { product: Product }) {
@@ -26,10 +27,10 @@ export function ProductDetail({ product }: { product: Product }) {
   const hasVariants = product.variants.length > 0;
   const variants: ProductVariant[] = hasVariants
     ? product.variants
-    : [{ id: `base-${product.id}`, color: "Standard", stock: product.stockQty }];
+    : [{ id: `base-${product.id}`, label: "", options: {}, stock: product.stockQty }];
 
   const [variantId, setVariantId] = useState(
-    () => (variants.find((v) => v.stock > 0) ?? variants[0]).id,
+    () => (defaultVariant(product) ?? variants[0]).id,
   );
   const [qty, setQty] = useState(1);
 
@@ -53,7 +54,7 @@ export function ProductDetail({ product }: { product: Product }) {
       productId: product.id,
       variantId: selected.id,
       name: product.name,
-      color: selected.color,
+      color: selected.label,
       unitPrice: unit,
       quantity: qty,
       image: images[0],
@@ -92,12 +93,12 @@ export function ProductDetail({ product }: { product: Product }) {
           {product.categoryName && (
             <Link
               href={categoryPath({ id: product.categoryId, name: product.categoryName })}
-              className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground underline-offset-4 hover:underline"
+              className="text-sm text-muted-foreground underline-offset-4 hover:underline"
             >
               {product.categoryName}
             </Link>
           )}
-          <h1 className="mt-2 font-serif text-3xl font-medium leading-tight md:text-4xl">{product.name}</h1>
+          <h1 className="mt-2 wrap-anywhere font-serif text-3xl leading-tight md:text-[2.5rem]">{product.name}</h1>
           <p className="mt-3 text-lg">
             {onSale ? (
               <>
@@ -110,25 +111,14 @@ export function ProductDetail({ product }: { product: Product }) {
           </p>
 
           {hasVariants && (
-            <div className="mt-8">
-              <p className="mb-3 text-[11px] uppercase tracking-[0.18em]">
-                Color: <span className="text-muted-foreground">{selected.color}</span>
-              </p>
-              <div className="flex flex-wrap gap-3">
-                {variants.map((v) => (
-                  <VariantOption
-                    key={v.id}
-                    variant={v}
-                    isPreorder={product.isPreorder}
-                    selected={v.id === variantId}
-                    onSelect={() => {
-                      setVariantId(v.id);
-                      setQty(1);
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
+            <OptionPicker
+              product={product}
+              selected={selected}
+              onSelect={(v) => {
+                setVariantId(v.id);
+                setQty(1);
+              }}
+            />
           )}
 
           <div className="mt-8 flex items-center gap-4">
@@ -164,20 +154,19 @@ export function ProductDetail({ product }: { product: Product }) {
           <button
             onClick={handleClick}
             disabled={soldOut}
-            className={`mt-6 w-full overflow-hidden border border-foreground py-4 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors duration-300 disabled:cursor-not-allowed disabled:border-muted-foreground disabled:bg-muted-foreground disabled:text-background ${buttonTone}`}
+            className={`mt-6 w-full overflow-hidden border border-foreground py-4 text-sm font-medium transition-colors duration-300 disabled:cursor-not-allowed disabled:border-muted-foreground disabled:bg-muted-foreground disabled:text-background ${buttonTone}`}
           >
             {buttonLabel}
           </button>
 
           {preorder && (
             <p className="mt-4 border border-border px-3 py-2 text-xs leading-relaxed">
-              This colour is out of stock right now. Order it as a pre-order and we will ship it as soon as it is
-              back in stock.
+              This is out of stock right now. Pre-order it and we will ship it as soon as it is back in stock.
             </p>
           )}
 
           <p className="mt-4 text-xs text-muted-foreground">
-            Cash on delivery. Delivery charge is added at checkout by district.
+            {PAYMENT_NOTE} The delivery charge depends on your district.
           </p>
 
           <div className="mt-10 border-t border-border">
@@ -188,7 +177,7 @@ export function ProductDetail({ product }: { product: Product }) {
             )}
             <Section title="Delivery" defaultOpen={!product.description}>
               <p>
-                Cash on delivery across Bangladesh. The delivery charge depends on your district and is shown
+                We deliver across Bangladesh. {PAYMENT_NOTE} The delivery charge depends on your district and is shown
                 at checkout before you place the order.
               </p>
             </Section>
@@ -211,62 +200,12 @@ export function ProductDetail({ product }: { product: Product }) {
         <button
           onClick={handleClick}
           disabled={soldOut}
-          className={`flex-1 overflow-hidden border border-foreground py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors duration-300 disabled:cursor-not-allowed disabled:border-muted-foreground disabled:bg-muted-foreground disabled:text-background ${buttonTone}`}
+          className={`flex-1 overflow-hidden border border-foreground py-3.5 text-sm font-medium transition-colors duration-300 disabled:cursor-not-allowed disabled:border-muted-foreground disabled:bg-muted-foreground disabled:text-background ${buttonTone}`}
         >
           {buttonLabel}
         </button>
       </div>
     </>
-  );
-}
-
-function VariantOption({
-  variant,
-  isPreorder,
-  selected,
-  onSelect,
-}: {
-  variant: ProductVariant;
-  isPreorder: boolean;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  // Out of stock only blocks the colour when it cannot be pre-ordered.
-  const out = availabilityFor(isPreorder, variant.stock) === "sold_out";
-  const hex = swatchColor(variant.color);
-
-  if (!hex) {
-    // Unknown colour name: fall back to a text chip.
-    return (
-      <button
-        onClick={onSelect}
-        disabled={out}
-        aria-pressed={selected}
-        className={`border px-4 py-2 text-xs uppercase tracking-[0.12em] transition-colors disabled:cursor-not-allowed disabled:text-muted-foreground disabled:line-through ${
-          selected ? "border-foreground bg-foreground text-background" : "border-border hover:border-foreground"
-        }`}
-      >
-        {variant.color}
-      </button>
-    );
-  }
-
-  return (
-    <button
-      onClick={onSelect}
-      disabled={out}
-      aria-pressed={selected}
-      aria-label={out ? `${variant.color} (sold out)` : variant.color}
-      title={out ? `${variant.color} — sold out` : variant.stock <= 0 ? `${variant.color} — pre-order` : variant.color}
-      className={`relative h-9 w-9 border border-border p-0.5 transition-colors disabled:cursor-not-allowed ${
-        selected ? "outline outline-1 outline-offset-2 outline-foreground" : "hover:border-foreground"
-      }`}
-    >
-      <span className="block h-full w-full" style={{ backgroundColor: hex }} />
-      {out && (
-        <span className="absolute inset-0 bg-[linear-gradient(to_top_right,transparent_47%,#9ca3af_47%,#9ca3af_53%,transparent_53%)]" />
-      )}
-    </button>
   );
 }
 
@@ -281,7 +220,7 @@ function Section({
 }) {
   return (
     <details open={defaultOpen} className="group/section border-b border-border">
-      <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-[11px] uppercase tracking-[0.18em] [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-sm [&::-webkit-details-marker]:hidden">
         {title}
         <span aria-hidden className="text-base leading-none group-open/section:hidden">+</span>
         <span aria-hidden className="hidden text-base leading-none group-open/section:inline">−</span>
